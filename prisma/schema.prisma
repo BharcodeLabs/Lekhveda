@@ -1,0 +1,80 @@
+// Lekhveda ERP - Core Data Model
+// Postgres via Neon (or any Postgres-compatible host)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  super_admin
+  support_staff
+}
+
+enum AdminStatus {
+  active
+  suspended
+}
+
+enum SubscriptionTier {
+  starter
+  growth
+  enterprise
+}
+
+enum BusinessStatus {
+  active
+  suspended
+  trial
+}
+
+// Master admins who operate the global command center (admin/index).
+// These are NOT tenant users - they oversee every tenant.
+model SystemAdmin {
+  id           String      @id @default(cuid())
+  name         String
+  email        String      @unique
+  passwordHash String
+  role         AdminRole   @default(support_staff)
+  status       AdminStatus @default(active)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+// A tenant (business account). Every piece of tenant data below
+// carries a businessId - this is the data-segregation boundary.
+model Business {
+  id               String           @id @default(cuid())
+  name             String
+  ownerEmail       String
+  subscriptionTier SubscriptionTier @default(starter)
+  status           BusinessStatus   @default(trial)
+  customDomain     String?
+  logoUrl          String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  customers Customer[]
+
+  @@index([status])
+}
+
+// End-user / client records, always scoped to exactly one business (tenant).
+model Customer {
+  id           String   @id @default(cuid())
+  businessId   String
+  business     Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name         String
+  email        String?
+  phone        String?
+  healthScore  Int      @default(100)
+  lifetimeSpend Decimal @default(0) @db.Decimal(14, 2)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([businessId])
+}
