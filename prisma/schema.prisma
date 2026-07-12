@@ -1,0 +1,193 @@
+// Lekhveda ERP - Core Data Model
+// Postgres via Supabase (or any Postgres-compatible host)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  super_admin
+  support_staff
+}
+
+enum AdminStatus {
+  active
+  suspended
+}
+
+enum SubscriptionTier {
+  starter
+  growth
+  enterprise
+}
+
+enum BusinessStatus {
+  pending
+  trial
+  active
+  suspended
+}
+
+// How a tenant operates - shown as a tag in the Tenant Shards directory.
+enum ArchitectureType {
+  digital
+  wholesale
+  hybrid
+}
+
+enum OrderStatus {
+  pending
+  fulfilled
+  cancelled
+}
+
+// Positive amounts only; direction is carried by `type`.
+enum LedgerEntryType {
+  debit
+  credit
+}
+
+// A tenant-side login. Owner registers the business; owner then invites
+// field/store employees, each with their own login and role.
+enum BusinessUserRole {
+  owner
+  field_employee
+  store_employee
+}
+
+enum BusinessUserStatus {
+  active
+  suspended
+}
+
+enum ChargeStatus {
+  pending
+  paid
+}
+
+// Master admins who operate the global command center (admin/index).
+// These are NOT tenant users - they oversee every tenant.
+model SystemAdmin {
+  id           String      @id @default(cuid())
+  name         String
+  email        String      @unique
+  passwordHash String
+  role         AdminRole   @default(support_staff)
+  status       AdminStatus @default(active)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+// A tenant (business account) - a "shard" in the multi-tenant architecture.
+// Every piece of tenant data below carries a businessId - this is the
+// data-segregation boundary.
+model Business {
+  id               String           @id @default(cuid())
+  name             String
+  ownerEmail       String
+  subscriptionTier SubscriptionTier @default(starter)
+  architectureType ArchitectureType @default(digital)
+  status           BusinessStatus   @default(trial)
+  customDomain     String?
+  logoUrl          String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  parties Party[]
+  orders  Order[]
+  businessUsers BusinessUser[]
+  manualCharges ManualCharge[]
+
+  @@index([status])
+}
+
+// A counterparty of a tenant - customer or vendor - always scoped to
+// exactly one business. Replaces the earlier "Customer" model; every
+// Party carries a running ledger of debit/credit entries.
+model Party {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name       String
+  email      String?
+  phone      String?
+  type       String   @default("customer") // "customer" | "vendor"
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  ledgerEntries LedgerEntry[]
+  orders        Order[]
+
+  @@index([businessId])
+}
+
+// One line in a party's ledger. Running balance is derived (sum of
+// credits minus debits), never stored, so it can never drift out of sync.
+model LedgerEntry {
+  id          String          @id @default(cuid())
+  partyId     String
+  party       Party           @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  type        LedgerEntryType
+  amount      Decimal         @db.Decimal(14, 2)
+  description String
+  createdAt   DateTime        @default(now())
+
+  @@index([partyId])
+}
+
+// A brand-new "Global Orders" module - orders placed against a tenant,
+// optionally tied to a party (customer).
+model Order {
+  id          String      @id @default(cuid())
+  businessId  String
+  business    Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  partyId     String?
+  party       Party?      @relation(fields: [partyId], references: [id], onDelete: SetNull)
+  orderNumber String
+  amount      Decimal     @db.Decimal(14, 2)
+  status      OrderStatus @default(pending)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([businessId])
+  @@index([partyId])
+}
+
+// A tenant-side user: the business owner, or an employee they've added.
+// Owner registers via /register (business starts "pending" until an
+// admin approves it). Owner then invites field/store employees.
+model BusinessUser {
+  id           String              @id @default(cuid())
+  businessId   String
+  business     Business            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name         String
+  email        String              @unique
+  passwordHash String
+  role         BusinessUserRole    @default(field_employee)
+  status       BusinessUserStatus  @default(active)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@index([businessId])
+}
+
+// A manual charge the super admin raises against a tenant (no payment
+// gateway - this is a ledger of what's owed and whether it's been paid,
+// tracked and marked by the admin by hand).
+model ManualCharge {
+  id         String       @id @default(cuid())
+  businessId String
+  business   Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  amount     Decimal      @db.Decimal(14, 2)
+  note       String
+  status     ChargeStatus @default(pending)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([businessId])
+}
