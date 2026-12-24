@@ -19,6 +19,52 @@ export default function CloudAuthGate({ children }) {
   const [teamLoading,setTeamLoading] = useState(false);
   const [teamError,setTeamError] = useState('');
   const [newMember,setNewMember] = useState({name:'',email:'',password:'',role:'Staff'});
+  const [businesses,setBusinesses] = useState([]);
+  const [businessOpen,setBusinessOpen] = useState(false);
+  const [newBusinessName,setNewBusinessName] = useState('');
+  const [businessError,setBusinessError] = useState('');
+  const [businessBusy,setBusinessBusy] = useState(false);
+
+  async function loadBusinesses() {
+    const response = await fetch('/api/businesses',{credentials:'same-origin',cache:'no-store'});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Could not load business workspaces.');
+    setBusinesses(data.businesses || []);
+  }
+
+  async function selectBusiness(businessId) {
+    if (!businessId || businessId === user?.tenantId) return;
+    setBusinessBusy(true);
+    setBusinessError('');
+    try {
+      const response = await fetch('/api/businesses',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({action:'select',businessId})});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not switch business.');
+      window.location.reload();
+    } catch(error) {
+      setBusinessError(error.message || 'Could not switch business.');
+      setBusinessBusy(false);
+    }
+  }
+
+  async function createBusiness(event) {
+    event.preventDefault();
+    setBusinessBusy(true);
+    setBusinessError('');
+    try {
+      const response = await fetch('/api/businesses',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({action:'create',name:newBusinessName})});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not create business.');
+      const next = [...businesses,data.business];
+      setBusinesses(next);
+      setNewBusinessName('');
+      setBusinessOpen(false);
+      await selectBusiness(data.business.id);
+    } catch(error) {
+      setBusinessError(error.message || 'Could not create business.');
+      setBusinessBusy(false);
+    }
+  }
 
   useEffect(() => {
     if (!enabled) return;
@@ -26,7 +72,7 @@ export default function CloudAuthGate({ children }) {
     fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'})
       .then(async r => {
         if (!alive) return;
-        if (r.ok) { const data=await r.json(); setUser(data.user); setStatus('authenticated'); }
+        if (r.ok) { const data=await r.json(); setUser(data.user); setStatus('authenticated'); try { await loadBusinesses(); } catch { /* workspace list can be retried from the selector */ } }
         else setStatus('login');
       })
       .catch(() => { if (alive) { setStatus('unavailable'); setError('Cannot reach Lekhveda cloud services. Check your connection and try again.'); } });
@@ -68,16 +114,35 @@ export default function CloudAuthGate({ children }) {
     return <>
       <div style={{position:'fixed',zIndex:10000,right:16,top:16,display:'flex',gap:8,alignItems:'center',background:'rgba(255,248,244,.84)',border:'1px solid #eadfda',borderRadius:999,padding:'7px 10px 7px 14px',boxShadow:'0 4px 20px #32131b18',fontSize:12,color:'#58313a'}}>
         <span>{user?.name || user?.email} · {user?.role}</span>
+        {businesses.length > 0 && <select aria-label="Active business workspace" value={user?.tenantId || 'default'} disabled={businessBusy || user?.role !== 'Owner'} onChange={e=>selectBusiness(e.target.value)} style={{...field,width:'auto',maxWidth:190,padding:'8px 10px',fontSize:12}}>
+          {businesses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>}
+        {user?.role === 'Owner' && <button onClick={()=>{setBusinessError('');setBusinessOpen(true);}} style={subtle}>＋ Business</button>}
         {canManage && <button onClick={openTeam} style={subtle}>Team</button>}
         <button onClick={async()=>{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});setUser(null);setStatus('login');}} style={primary}>Sign out</button>
       </div>
+      {businessOpen && user?.role === 'Owner' && <div role="dialog" aria-modal="true" aria-label="Create business workspace" style={{position:'fixed',inset:0,zIndex:10002,background:'#21131788',display:'grid',placeItems:'center',padding:16}}>
+        <section style={{width:'min(100%,480px)',background:'rgba(255,248,244,.94)',border:'1px solid rgba(255,255,255,.7)',borderRadius:24,padding:26,boxShadow:'0 24px 90px #1d0e1466',backdropFilter:'blur(28px)',color:'#29151a'}}>
+          <div style={{fontSize:10,letterSpacing:2,color:'#8b5960',fontWeight:800}}>OWNER CONTROL</div>
+          <h2 style={{margin:'6px 0 8px',font:'600 25px Georgia,serif'}}>Create a business</h2>
+          <p style={{fontSize:13,color:'#806f70',marginBottom:18}}>Create an isolated workspace, then add its Business Admin from Team.</p>
+          <form onSubmit={createBusiness} style={{display:'grid',gap:12}}>
+            <input aria-label="Business name" placeholder="Business name" style={field} value={newBusinessName} onChange={e=>setNewBusinessName(e.target.value)} minLength={2} maxLength={100} required/>
+            {businessError && <p role="alert" style={{color:'#a52d38',fontSize:13}}>{businessError}</p>}
+            <div style={{display:'flex',justifyContent:'flex-end',gap:8}}>
+              <button type="button" style={subtle} onClick={()=>setBusinessOpen(false)}>Cancel</button>
+              <button type="submit" style={primary} disabled={businessBusy}>{businessBusy?'Creating…':'Create workspace'}</button>
+            </div>
+          </form>
+        </section>
+      </div>}
       {teamOpen && canManage && <div role="dialog" aria-modal="true" aria-label="Manage team" style={{position:'fixed',inset:0,zIndex:10001,background:'#21131788',display:'grid',placeItems:'center',padding:16}}>
         <section style={{width:'min(100%,680px)',maxHeight:'90vh',overflowY:'auto',background:'rgba(255,248,244,.92)',border:'1px solid rgba(255,255,255,.65)',borderRadius:22,padding:24,boxShadow:'0 24px 90px #1d0e1466',backdropFilter:'blur(24px)',color:'#29151a'}}>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12}}>
             <div><div style={{fontSize:11,letterSpacing:2,color:'#8b5960',fontWeight:700}}>WORKSPACE ACCESS</div><h2 style={{margin:'5px 0 0',fontSize:24}}>Manage team</h2></div>
             <button onClick={()=>setTeamOpen(false)} style={subtle}>Close</button>
           </div>
-          <p style={{fontSize:13,color:'#806f70'}}>Add team members and assign access levels. Permissions are checked by the server.</p>
+          <p style={{fontSize:13,color:'#806f70'}}>Manage members for the currently selected business only. Business Admins cannot create or access other businesses.</p>
           <h3 style={{fontSize:15,margin:'22px 0 10px'}}>Current members</h3>
           {teamLoading && <p style={{fontSize:13,color:'#806f70'}}>Loading…</p>}
           <div style={{display:'grid',gap:8}}>
@@ -106,6 +171,7 @@ export default function CloudAuthGate({ children }) {
           <p style={{fontSize:11,color:'#927f80',marginTop:18}}>Owner can add Admin, Staff and Viewer. Admin can add Staff and Viewer. Share the temporary password through a separate secure channel; never commit it to source control.</p>
         </section>
       </div>}
+      {businessError && !businessOpen && <div role="alert" style={{position:'fixed',zIndex:10003,top:76,right:18,maxWidth:320,background:'#fff1f0',border:'1px solid #f3c5c1',color:'#8b2630',padding:'10px 14px',borderRadius:12,fontSize:12,boxShadow:'0 8px 30px #32131b18'}}>{businessError}</div>}
       {children}
     </>;
   }
@@ -113,7 +179,7 @@ export default function CloudAuthGate({ children }) {
   return <main style={shell}><section style={card}>
     <div style={{display:'flex',alignItems:'center',gap:13,marginBottom:10}}><div aria-hidden="true" style={{width:52,height:52,display:'grid',placeItems:'center',borderRadius:16,background:'linear-gradient(145deg,#f2dfb8,#bd9255)',color:'#421a29',font:'700 32px Georgia,serif',boxShadow:'0 8px 22px #32131b22'}}>L</div><div><div style={{fontSize:10,letterSpacing:2,color:'#8b5960',fontWeight:800}}>BHARCODE LABS</div><h1 style={{font:'600 32px Georgia,serif',margin:'2px 0 0',letterSpacing:-1,color:'#351522'}}>Lekhveda</h1></div></div>
     <p style={{margin:'0 0 26px',color:'#806f70'}}>Sign in to your business workspace.</p>
-    <form onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email,password})});const data=await r.json();if(!r.ok)throw new Error(data.error || 'Sign in failed.');setUser(data.user);setStatus('authenticated');}catch(err){setError(err.message || 'Unable to sign in.');}finally{setBusy(false);}}}>
+    <form onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email,password})});const data=await r.json();if(!r.ok)throw new Error(data.error || 'Sign in failed.');setUser(data.user);setStatus('authenticated');try{await loadBusinesses();}catch{}}catch(err){setError(err.message || 'Unable to sign in.');}finally{setBusy(false);}}}>
       <label style={{display:'block',fontSize:13,fontWeight:600,marginBottom:7}}>Email address</label>
       <input style={{...field,marginBottom:16}} type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required/>
       <label style={{display:'block',fontSize:13,fontWeight:600,marginBottom:7}}>Password</label>
