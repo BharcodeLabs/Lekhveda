@@ -99,7 +99,7 @@ export default function CloudAuthGate({ children }) {
             <button type="submit" disabled={teamLoading} style={{...primary,gridColumn:'1 / -1',opacity:teamLoading ? .7 : 1}}>{teamLoading?'Saving…':'Add member'}</button>
           </form>
           {teamError && <p role="alert" style={{color:'#a52d38',fontSize:13,marginTop:12}}>{teamError}</p>}
-          <p style={{fontSize:11,color:'#927f80',marginTop:18}}>Owner can add Admin, Staff and Viewer. Admin can add Staff and Viewer. Share the temporary password securely and ask the member to change it after sign-in.</p>
+          <p style={{fontSize:11,color:'#927f80',marginTop:18}}>Owner can add Admin, Staff and Viewer. Admin can add Staff and Viewer. Share the temporary password through a separate secure channel; never commit it to source control.</p>
         </section>
       </div>}
       {children}
