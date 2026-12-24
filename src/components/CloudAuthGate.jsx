@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
-const shell = { minHeight:'100vh', display:'grid', placeItems:'center', padding:24, background:'radial-gradient(circle at 10% 10%, #f3e6d9 0, #fffaf4 42%, #f8f5f1 100%)', color:'#29151a', fontFamily:'Inter, system-ui, sans-serif' };
-const card = { width:'min(100%, 420px)', background:'rgba(255,255,255,.92)', border:'1px solid rgba(91,31,42,.13)', borderRadius:24, padding:32, boxShadow:'0 24px 80px rgba(57,24,30,.12)' };
-const field = { width:'100%', boxSizing:'border-box', border:'1px solid #e4d9d4', borderRadius:12, padding:'13px 14px', fontSize:14, outlineColor:'#7b3442', background:'#fff', color:'#29151a' };
-const primary = { border:0, borderRadius:11, padding:'11px 15px', background:'#5b1f2a', color:'#fff', fontWeight:700, cursor:'pointer' };
+const shell = { minHeight:'100vh', display:'grid', placeItems:'center', padding:24, background:'radial-gradient(circle at 15% 10%, rgba(191,151,112,.22), transparent 30%), radial-gradient(circle at 85% 90%, rgba(111,38,56,.24), transparent 34%), linear-gradient(135deg,#211019,#3b1928 58%,#1e1119)', color:'#fff8f1', fontFamily:'Inter, system-ui, sans-serif' };
+const card = { width:'min(100%, 420px)', background:'rgba(255,248,244,.94)', border:'1px solid rgba(255,255,255,.55)', borderRadius:26, padding:34, boxShadow:'0 28px 90px rgba(0,0,0,.28)', backdropFilter:'blur(28px)' };
+const field = { width:'100%', boxSizing:'border-box', border:'1px solid #e4d9d4', borderRadius:12, padding:'13px 14px', fontSize:14, outlineColor:'#7b3442', background:'rgba(255,255,255,.82)', color:'#29151a' };
+const primary = { border:0, borderRadius:11, padding:'11px 15px', background:'linear-gradient(135deg,#7b3044,#552031)', color:'#fff', fontWeight:700, cursor:'pointer' };
 const subtle = { border:'1px solid #eadfda', borderRadius:11, padding:'10px 13px', background:'#fff', color:'#5b1f2a', fontWeight:600, cursor:'pointer' };
 
 export default function CloudAuthGate({ children }) {
@@ -66,13 +66,13 @@ export default function CloudAuthGate({ children }) {
   if (status === 'authenticated') {
     const canManage = ['Owner','Admin'].includes(user?.role);
     return <>
-      <div style={{position:'fixed',zIndex:10000,right:16,top:16,display:'flex',gap:8,alignItems:'center',background:'rgba(255,250,244,.96)',border:'1px solid #eadfda',borderRadius:999,padding:'7px 10px 7px 14px',boxShadow:'0 4px 20px #32131b18',fontSize:12,color:'#58313a'}}>
+      <div style={{position:'fixed',zIndex:10000,right:16,top:16,display:'flex',gap:8,alignItems:'center',background:'rgba(255,248,244,.84)',border:'1px solid #eadfda',borderRadius:999,padding:'7px 10px 7px 14px',boxShadow:'0 4px 20px #32131b18',fontSize:12,color:'#58313a'}}>
         <span>{user?.name || user?.email} · {user?.role}</span>
         {canManage && <button onClick={openTeam} style={subtle}>Team</button>}
         <button onClick={async()=>{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});setUser(null);setStatus('login');}} style={primary}>Sign out</button>
       </div>
       {teamOpen && canManage && <div role="dialog" aria-modal="true" aria-label="Manage team" style={{position:'fixed',inset:0,zIndex:10001,background:'#21131788',display:'grid',placeItems:'center',padding:16}}>
-        <section style={{width:'min(100%,680px)',maxHeight:'90vh',overflowY:'auto',background:'#fffaf6',borderRadius:22,padding:24,boxShadow:'0 24px 90px #1d0e1466',color:'#29151a'}}>
+        <section style={{width:'min(100%,680px)',maxHeight:'90vh',overflowY:'auto',background:'rgba(255,248,244,.97)',borderRadius:22,padding:24,boxShadow:'0 24px 90px #1d0e1466',color:'#29151a'}}>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12}}>
             <div><div style={{fontSize:11,letterSpacing:2,color:'#8b5960',fontWeight:700}}>WORKSPACE ACCESS</div><h2 style={{margin:'5px 0 0',fontSize:24}}>Manage team</h2></div>
             <button onClick={()=>setTeamOpen(false)} style={subtle}>Close</button>
