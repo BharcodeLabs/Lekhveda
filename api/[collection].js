@@ -276,6 +276,10 @@ export default async function handler(req,res) {
     if (req.method === 'GET' && !id) {
       const {value} = await readStore(path,[]);
       const rows=Array.isArray(value)?value:[];
+      // A Business Admin operates one assigned business workspace. The legacy
+      // in-workspace profile switcher represents additional businesses, so it
+      // must not expose those profiles to an Admin account.
+      if (collection === 'profiles' && session.role === 'Admin') return json(res,200,[]);
       return json(res,200,collection==='profiles'
         ? rows.map(item=>{if(!item||typeof item!=='object'||Array.isArray(item))return item;const {hideLock,_hideTries,...profile}=item;return profile;})
         : rows);
@@ -302,6 +306,7 @@ export default async function handler(req,res) {
       }
     }
     if (req.method === 'POST' && !id) {
+      if (collection === 'profiles' && session.role === 'Admin') return json(res,403,{error:'Business Admins can manage their assigned business but cannot create additional businesses.'});
       if (!canWrite(session,collection)) return json(res,403,{error:'Your role cannot create or edit this record type.'});
       const record = req.body;
       if (!record || typeof record !== 'object' || Array.isArray(record)) return json(res,400,{error:'A record object is required.'});
