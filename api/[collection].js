@@ -81,7 +81,7 @@ export default async function handler(req,res) {
       const data = Object.fromEntries(keys.map(([key],i)=>{
         const rows=Array.isArray(values[i].value)?values[i].value:[];
         // PIN hashes are never returned in API responses or exported backups.
-        return [key,key==='profiles'?rows.map(({hideLock,_hideTries,...profile})=>profile):rows];
+        return [key,key==='profiles'?rows.map(item=>{if(!item||typeof item!=='object'||Array.isArray(item))return item;const {hideLock,_hideTries,...profile}=item;return profile;}):rows];
       }));
       const profile = await readStore(`tenants/${session.tenantId}/records/profile.json`,DEFAULT_PROFILE);
       const meta = await readStore(`tenants/${session.tenantId}/records/meta.json`,{});
@@ -103,7 +103,7 @@ export default async function handler(req,res) {
         const {value,sha} = await readStore(path,[]);
         const current = Array.isArray(value) ? value : [];
         const incoming = key==='profiles'
-          ? data[key].map(({hideLock,_hideTries,...profile})=>profile)
+          ? data[key].map(item=>{if(!item||typeof item!=='object'||Array.isArray(item))return item;const {hideLock,_hideTries,...profile}=item;return profile;})
           : data[key];
         const next = [...current];
         let added = 0, skipped = 0;
@@ -277,7 +277,7 @@ export default async function handler(req,res) {
       const {value} = await readStore(path,[]);
       const rows=Array.isArray(value)?value:[];
       return json(res,200,collection==='profiles'
-        ? rows.map(({hideLock,_hideTries,...profile})=>profile)
+        ? rows.map(item=>{if(!item||typeof item!=='object'||Array.isArray(item))return item;const {hideLock,_hideTries,...profile}=item;return profile;})
         : rows);
     }
     if (collection === 'trash' && req.method === 'POST' && id && parts[2] === 'restore') {
