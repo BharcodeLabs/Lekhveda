@@ -1,4 +1,4 @@
-import { Mail, Github, BookOpen, ShieldCheck, Sparkles, ExternalLink } from 'lucide-react';
+import { Mail, Github, ShieldCheck, Sparkles, ExternalLink } from 'lucide-react';
 import PageHeader from './PageHeader';
 
 const REPO = 'https://github.com/BharcodeLabs/Lekhveda';
@@ -39,7 +39,6 @@ export default function SupportView() {
       <div className="lekhveda-support-grid">
         <SupportTile icon={Mail} title="Email support" description="Send a question, report a problem or request help with your workspace." href={`mailto:${SUPPORT_EMAIL}?subject=Lekhveda%20Support`} action={SUPPORT_EMAIL} />
         <SupportTile icon={Github} title="Source code & updates" description="Explore the project, review releases and follow development." href={REPO} action="Open GitHub repository" />
-        <SupportTile icon={BookOpen} title="Documentation" description="Read setup guidance and learn how to use Lekhveda features." href={`${REPO}#readme`} action="Read project guide" />
       </div>
       <p className="lekhveda-about-note">Lekhveda is developed by Bharcode Labs. For security, never share your password, session secret or data token over email or in a public issue.</p>
     </div>
