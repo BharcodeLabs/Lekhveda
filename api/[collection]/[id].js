@@ -73,7 +73,7 @@ export default async function handler(req,res) {
         const upTo=String(meta?.periodLock?.upTo||'');
         const date=collection==='bills'?String(existing.invoiceDate||''):String(existing.date||'');
         if(['bills','expenses','receipts','purchases','debit-notes','cash-book','stock-adjustments','transfers','job-work','client-material'].includes(collection)
-          && /^\\d{4}-\\d{2}-\\d{2}$/.test(date) && /^\\d{4}-\\d{2}-\\d{2}$/.test(upTo) && date<=upTo) {
+          && /^\d{4}-\d{2}-\d{2}$/.test(date) && /^\d{4}-\d{2}-\d{2}$/.test(upTo) && date<=upTo) {
           return json(res,423,{error:'This record is dated within the closed accounting period.',code:'period-locked'});
         }
         if(collection==='bills'){
