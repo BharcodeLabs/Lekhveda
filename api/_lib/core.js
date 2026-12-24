@@ -95,7 +95,7 @@ export async function requireActiveSession(req, res) {
       }
     }
     return session;
-  } catch (error) {
+  } catch {
     json(res, 503, {error:'Could not verify workspace access. Please retry.'});
     return null;
   }
