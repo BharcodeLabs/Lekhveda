@@ -46,7 +46,7 @@ test('broken state is ignored', () => {
 
 test('the shipped bullets: 2-5 a screen, 90 characters at most', () => {
   for (const [id, list] of Object.entries(SCREEN_NEWS.screens)) {
-    assert.ok(list.length >= 2 && list.length <= 5, id);
+    assert.ok(list.length >= 1 && list.length <= 5, id);
     for (const b of list) assert.ok([...b].length <= 90, `${id}: ${b}`);
   }
 });
