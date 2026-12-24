@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 const MAP = new Set([
   'bills','clients','products','expenses','receipts','purchases','suppliers',
   'purchase-orders','debit-notes','cash-book','transfers','stock-adjustments',
-  'bank-statements','templates','recurring','productions','staff','attendance','job-work','client-material','profiles'
+  'bank-statements','templates','recurring','productions','staff','attendance','job-work','client-material','profiles','trash'
 ]);
 const DEFAULT_PROFILE = {
   businessName:'', address:'', state:'', gstin:'', pan:'', email:'', phone:'',
@@ -89,6 +89,18 @@ export default async function handler(req,res) {
   try {
     const {value,sha} = await readStore(path,[]);
     const records = Array.isArray(value) ? value : [];
+    if (collection === 'trash' && req.method === 'POST' && id && parts[2] === 'restore') {
+      if (!canWrite(session,'bills')) return json(res,403,{error:'Your role cannot restore invoices.'});
+      const trashed = records.find(item=>String(item.id)===id);
+      if (!trashed) return json(res,404,{error:'Trashed invoice not found.'});
+      const billsPath = `tenants/${session.tenantId}/records/bills.json`;
+      const {value:billsValue,sha:billsSha} = await readStore(billsPath,[]);
+      const bills = Array.isArray(billsValue) ? billsValue : [];
+      if (bills.some(item=>String(item.id)===id)) return json(res,409,{error:'This invoice is already in the active list.'});
+      await writeStore(billsPath,[...bills,trashed],billsSha);
+      await writeStore(path,records.filter(item=>String(item.id)!==id),sha);
+      return json(res,200,{success:true});
+    }
     if (req.method === 'GET' && !id) return json(res,200,records);
     if (req.method === 'POST' && !id) {
       if (!canWrite(session,collection)) return json(res,403,{error:'Your role cannot create or edit this record type.'});
@@ -104,13 +116,21 @@ export default async function handler(req,res) {
       if (index >= 0) next[index] = record; else next.push(record);
       if (JSON.stringify(next).length > 700000) return json(res,413,{error:'Collection exceeds the 700 KB cloud storage limit.'});
       await writeStore(path,next,sha);
-      return json(res,200,collection === 'bills' ? {success:true} : {success:true,id:record.id});
+      return json(res,200,collection === 'bills' ? {success:true} : {success:true,id:record.id,record,entry:record});
     }
     if (req.method === 'DELETE' && id) {
       if (!canWrite(session,collection)) return json(res,403,{error:'Your role cannot delete this record type.'});
-      const next = records.filter(item=>String(item.id)!==id);
-      if (next.length === records.length) return json(res,200,{success:true});
-      await writeStore(path,next,sha);
+      const existing = records.find(item=>String(item.id)===id);
+      if (!existing) return json(res,200,{success:true});
+      if (collection === 'bills') {
+        const trashPath = `tenants/${session.tenantId}/records/trash.json`;
+        const {value:trashValue,sha:trashSha} = await readStore(trashPath,[]);
+        const trash = Array.isArray(trashValue) ? trashValue : [];
+        if (!trash.some(item=>String(item.id)===id)) {
+          await writeStore(trashPath,[...trash,{...existing,_trashedAt:new Date().toISOString()}],trashSha);
+        }
+      }
+      await writeStore(path,records.filter(item=>String(item.id)!==id),sha);
       return json(res,200,{success:true});
     }
     res.setHeader('Allow','GET, POST, DELETE');
