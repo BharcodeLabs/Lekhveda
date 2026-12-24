@@ -27,8 +27,15 @@ export default async function handler(req,res) {
     if (session.role === 'Admin' && Array.isArray(data)) { try { data = data.map(row => stampBusinessRecord(row,session,businessScope)); } catch(error) { return json(res,error.status || 403,{error:error.message}); } }
     if (JSON.stringify(data).length > 700000) return json(res,413,{error:'Collection exceeds the 900 KB storage limit.'});
     try {
-      const {sha} = await readStore(path,[]);
-      await writeStore(path,data,sha);
+      if (session.role === 'Admin' && Array.isArray(data)) {
+        const {value:current,sha} = await readStore(path,[]);
+        const rows = Array.isArray(current) ? current : [];
+        const retained = rows.filter(row => !belongsToBusiness(row,session,businessScope));
+        await writeStore(path,[...retained,...data],sha);
+      } else {
+        const {sha} = await readStore(path,[]);
+        await writeStore(path,data,sha);
+      }
       return json(res,200,{ok:true,savedAt:new Date().toISOString()});
     } catch(e) { return json(res,e.status || 502,{error:e.message || 'Could not save cloud data.'}); }
   }
