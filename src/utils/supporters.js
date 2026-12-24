@@ -11,13 +11,13 @@ export const REPO_URL = 'https://github.com/BharcodeLabs/Lekhveda';
 export const SHARE_TEXT = `I make my GST invoices with Lekhveda. It's free, works offline and keeps data on your own computer: ${REPO_URL}`;
 export const WHATSAPP_SHARE_URL = `https://wa.me/?text=${encodeURIComponent(SHARE_TEXT)}`;
 
-export const SUPPORTERS_URL = 'https://raw.githubusercontent.com/IamRamgarhia/Free-GST-Billing-Software/main/supporters.json';
+export const SUPPORTERS_URL = 'https://raw.githubusercontent.com/BharcodeLabs/Lekhveda/main/supporters.json';
 
 // The note UPI apps fill in when the QR is scanned, so the maintainer can see
 // who paid: "Lekhveda support - Bharcode Labs". Kept to letters,
 // digits, spaces, "." and "-" (some UPI apps refuse anything else) and to 50
 // characters, which every app accepts.
-const NOTE_BASE = 'Free GST Billing support';
+const NOTE_BASE = 'Lekhveda support';
 export const upiNote = (businessName = '') => {
   const name = String(businessName || '').replace(/[^A-Za-z0-9 .-]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!name) return NOTE_BASE;
