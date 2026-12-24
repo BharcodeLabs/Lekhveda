@@ -60,7 +60,7 @@ export default defineConfig({
       manifest: {
         name: 'Lekhveda',
         short_name: 'Lekhveda',
-        description: 'Open-source, offline GST invoicing for India and 21 other countries. Tax invoices, GSTR-1 / GSTR-3B / GSTR-2B, TDS / TCS, multi-currency, multi-account payments, recurring billing. Your data stays on your computer. Free forever.',
+        description: 'GST billing and business management by Bharcode Labs. Multi-user cloud workspace with GST invoices, purchases, inventory and reports. Cloud features are under active development.',
         theme_color: '#5b1f2a',
         background_color: '#f8fafc',
         display: 'standalone',
