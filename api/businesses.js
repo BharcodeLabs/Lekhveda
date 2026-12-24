@@ -19,7 +19,8 @@ export default async function handler(req,res) {
       const visible = session.role === 'Owner'
         ? businesses
         : businesses.filter(item => item.id === session.tenantId);
-      return json(res,200,{businesses:visible,activeBusinessId:session.tenantId,canCreate:session.role === 'Owner'});
+      const withRentalState = visible.map(item => ({...item,rentalExpired:Boolean(item.rental?.expiresAt && Date.parse(item.rental.expiresAt) <= Date.now())}));
+      return json(res,200,{businesses:withRentalState,activeBusinessId:session.tenantId,canCreate:session.role === 'Owner'});
     } catch(error) {
       return json(res,502,{error:error.message || 'Could not load businesses.'});
     }
