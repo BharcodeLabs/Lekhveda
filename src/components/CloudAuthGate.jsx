@@ -120,6 +120,28 @@ export default function CloudAuthGate({ children }) {
     }
   }
 
+  async function editRentalPlan(business) {
+    if (user?.role !== 'Owner' || !business?.rental || businessBusy) return;
+    const planName = window.prompt('Rental plan name:',business.rental.planName || 'Standard');
+    if (planName === null) return;
+    const amount = window.prompt('Rental amount in INR:',String(business.rental.amountInr));
+    if (amount === null) return;
+    const days = window.prompt('Rental duration in days:',String(business.rental.durationDays));
+    if (days === null) return;
+    setBusinessBusy(true);
+    setBusinessError('');
+    try {
+      const response = await fetch('/api/businesses',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({action:'update-plan',businessId:business.id,planName,amountInr:Number(amount),durationDays:Number(days)})});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not update this rental plan.');
+      setBusinesses(current=>current.map(item=>item.id===business.id?data.business:item));
+    } catch(error) {
+      setBusinessError(error.message || 'Could not update this rental plan.');
+    } finally {
+      setBusinessBusy(false);
+    }
+  }
+
   async function verifyRentalPayment(business) {
     if (user?.role !== 'Owner' || !business?.rental || businessBusy) return;
     const reference = window.prompt(`Confirm you have independently verified payment of ₹${business.rental.amountInr} for ${business.name}. Enter the UPI UTR / bank reference:`);
@@ -234,6 +256,7 @@ export default function CloudAuthGate({ children }) {
               <div style={{minWidth:0}}><div style={{fontSize:14,fontWeight:700}}>{item.name} {item.id === user?.tenantId && <span style={{fontSize:10,color:'#7b3044'}}>· ACTIVE</span>}</div><div style={{fontSize:11,color:'#806f70'}}>{item.id === 'default' ? 'Platform workspace' : item.active === false ? 'Archived tenant' : item.rental ? `${item.rental.planName} · ₹${item.rental.amountInr} / ${item.rental.durationDays} days · ${item.rental.status}` : 'Legacy workspace'}</div>{item.rental?.expiresAt && <div style={{fontSize:10,color:'#806f70',marginTop:3}}>Expires: {new Date(item.rental.expiresAt).toLocaleDateString('en-IN')}</div>}</div>
               <div style={{display:'flex',gap:6,alignItems:'center',flexWrap:'wrap',justifyContent:'flex-end'}}>
                 {item.active === false ? <span style={{fontSize:11,color:'#806f70'}}>Archived</span> : item.rental && (item.rental.status !== 'active' || item.rentalExpired) ? <button type="button" onClick={()=>verifyRentalPayment(item)} disabled={businessBusy} style={primary}>{businessBusy?'Saving…':item.rental.paymentStatus==='verified'?'Verify renewal & reactivate':'Verify payment & activate'}</button> : item.rental?.status === 'active' ? <button type="button" onClick={()=>suspendRental(item)} disabled={businessBusy} style={{...subtle,color:'#9b2635'}}>Suspend</button> : null}
+                {item.rental && item.active !== false && <button type="button" onClick={()=>editRentalPlan(item)} disabled={businessBusy} style={subtle}>Edit plan</button>}
                 {item.active === false || item.id === 'default' || item.id === user?.tenantId ? <span style={{fontSize:11,color:'#806f70'}}>Protected</span> : <button type="button" onClick={()=>removeBusiness(item)} disabled={!!removingBusiness} style={{...subtle,color:'#9b2635',borderColor:'#edcbd0',opacity:removingBusiness===item.id ? 0.7 : 1}}>{removingBusiness===item.id?'Removing…':'Archive'}</button>}
               </div>
             </div>)}
