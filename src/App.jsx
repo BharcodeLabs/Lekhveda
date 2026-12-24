@@ -1337,7 +1337,7 @@ function App() {
         <div className="app-topbar" ref={barRef}>
           <div className="page-bar-title" ref={setBarTitleEl} />
           {/* v1.10.87 (maintainer) - the promise, just before Search. */}
-          <span className="topbar-free topbar-free-bar" title="Free forever: no paid version, no locked features, no ads, no tracking. Works on this computer, even offline.">Free forever</span>
+          <span className="topbar-free topbar-free-bar" title="Lekhveda cloud workspace by Bharcode Labs.">Lekhveda</span>
           {searchBox}
           <LockButton />
           <div className="page-bar-actions" ref={setBarActionsEl} />
