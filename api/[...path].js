@@ -32,7 +32,9 @@ export default async function handler(req,res) {
         if (!['Owner','Admin'].includes(session.role)) return json(res,403,{error:'Only Owner or Admin can change shared settings.'});
         if (!req.body || !Object.prototype.hasOwnProperty.call(req.body,'value')) return json(res,400,{error:'A value is required.'});
         const {value,sha} = await readStore(path,{});
-        await writeStore(path,{...value,[key]:req.body.value},sha);
+        const next = {...value,[key]:req.body.value};
+        if (JSON.stringify(next).length > 700000) return json(res,413,{error:'Metadata exceeds the cloud storage limit.'});
+        await writeStore(path,next,sha);
         return json(res,200,{success:true});
       }
       if (req.method === 'POST' && parts[2] === 'raise' && /^counter_/.test(key)) {
@@ -72,6 +74,7 @@ export default async function handler(req,res) {
       if (req.method === 'POST' || req.method === 'PUT') {
         if (!['Owner','Admin'].includes(session.role)) return json(res,403,{error:'Only Owner or Admin can edit business settings.'});
         const {sha} = await readStore(path,DEFAULT_PROFILE);
+        if (JSON.stringify(req.body || {}).length > 700000) return json(res,413,{error:'Business profile exceeds the cloud storage limit.'});
         await writeStore(path,req.body || {},sha);
         return json(res,200,{success:true});
       }
@@ -96,6 +99,7 @@ export default async function handler(req,res) {
       if (JSON.stringify(record).length > 700000) return json(res,413,{error:'Record exceeds the cloud storage limit.'});
       const next = [...records];
       if (index >= 0) next[index] = record; else next.push(record);
+      if (JSON.stringify(next).length > 700000) return json(res,413,{error:'Collection exceeds the 700 KB cloud storage limit.'});
       await writeStore(path,next,sha);
       return json(res,200,collection === 'bills' ? {success:true} : {success:true,id:record.id});
     }
