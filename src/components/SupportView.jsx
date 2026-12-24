@@ -26,7 +26,7 @@ export default function SupportView() {
         help={{ title: 'Support & About', doc: 'support' }} />
       <section className="glass-panel lekhveda-about-hero">
         <div className="lekhveda-about-brand">
-          <span className="lekhveda-about-mark">L</span>
+          <img className="lekhveda-about-mark" src="/favicon.svg" alt="" />
           <span><strong>Lekhveda</strong><small>BY BHARCODE LABS</small></span>
         </div>
         <div className="lekhveda-about-copy">
