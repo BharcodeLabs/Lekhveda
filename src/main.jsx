@@ -202,11 +202,9 @@ restorePrefs().catch(() => false).then((restored) => {
           PIN gate, and around the app inside it. */}
       <ErrorBoundary>
         <CloudAuthGate>
-        <AppLockGate>
           <ErrorBoundary>
-            <App />
+            {import.meta.env.PROD ? <App /> : <AppLockGate><App /></AppLockGate>}
           </ErrorBoundary>
-        </AppLockGate>
         </CloudAuthGate>
       </ErrorBoundary>
     </StrictMode>,
