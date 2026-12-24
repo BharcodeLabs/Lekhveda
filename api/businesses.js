@@ -134,7 +134,7 @@ export default async function handler(req,res) {
       if (!businessId || businessId === 'default') return json(res,400,{error:'The platform workspace cannot be restored.'});
       const target = businesses.find(item => item.id === businessId);
       if (!target || target.active !== false) return json(res,404,{error:'Archived business workspace not found.'});
-      const {archivedAt,...retained} = target;
+      const {archivedAt: _archivedAt,...retained} = target;
       const restored = {...retained,active:true,restoredAt:new Date().toISOString()};
       await saveBusinesses(businesses.map(item => item.id === businessId ? restored : item),sha);
       return json(res,200,{success:true,business:restored,preserved:true});
