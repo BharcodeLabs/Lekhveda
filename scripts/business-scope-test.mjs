@@ -27,4 +27,4 @@ assert.throws(
   error => error.status === 403
 );
 
-console.log('business-scope-test: 12 passed, 0 failed');
+console.log('business-scope-test: 14 passed, 0 failed');
