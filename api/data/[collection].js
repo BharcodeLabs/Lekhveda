@@ -15,7 +15,7 @@ export default async function handler(req,res) {
     if (!canWrite(session,collection)) return json(res,403,{error:'Your role cannot modify this collection.'});
     const data = req.body?.data;
     if (!Array.isArray(data) && (data === null || typeof data !== 'object')) return json(res,400,{error:'Data must be an object or array.'});
-    if (JSON.stringify(data).length > 900000) return json(res,413,{error:'Collection exceeds the 900 KB storage limit.'});
+    if (JSON.stringify(data).length > 700000) return json(res,413,{error:'Collection exceeds the 900 KB storage limit.'});
     try {
       const {sha} = await readStore(path,[]);
       await writeStore(path,data,sha);
