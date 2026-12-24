@@ -1,7 +1,7 @@
-import { json, requireSession, collectionPath, readStore, writeStore, canRead, canWrite, loadBusinessScope, belongsToBusiness, stampBusinessRecord } from '../_lib/core.js';
+import { json, requireActiveSession, collectionPath, readStore, writeStore, canRead, canWrite, loadBusinessScope, belongsToBusiness, stampBusinessRecord } from '../_lib/core.js';
 
 export default async function handler(req,res) {
-  const session = requireSession(req,res);
+  const session = await requireActiveSession(req,res);
   if (!session) return;
   const collection = String(req.query.collection || '');
   const path = collectionPath(session,collection);
