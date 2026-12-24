@@ -84,6 +84,11 @@ export async function requireActiveSession(req, res) {
       json(res, 401, {error:'This business workspace is no longer active. Sign in to another workspace.'});
       return null;
     }
+    if (session.role !== 'Owner' && !hasActiveRental(business)) {
+      clearSession(res);
+      json(res, 402, {error:'This Lekhveda rental is pending payment, suspended, or expired. Contact your business administrator.'});
+      return null;
+    }
     if (session.role !== 'Owner') {
       const {value:users} = await loadUsers(session.tenantId);
       const account = users.find(item => item.id === session.id && item.active !== false
@@ -174,6 +179,17 @@ export async function loadBusinesses() {
 }
 export async function saveBusinesses(businesses, sha) {
   return writeStore('businesses.json', businesses, sha);
+}
+
+// Existing tenants without a rental object are treated as legacy workspaces
+// until the Owner explicitly assigns them a rental. New tenants are pending
+// until a manual payment is verified by the platform Owner.
+export function hasActiveRental(business) {
+  if (!business || business.id === 'default' || !business.rental) return true;
+  const rental = business.rental;
+  if (rental.status !== 'active') return false;
+  const expiry = Date.parse(rental.expiresAt || '');
+  return Number.isFinite(expiry) && expiry > Date.now();
 }
 export async function loadBusinessScope(session) {
   const [{value:profile},{value:businesses}] = await Promise.all([
