@@ -105,9 +105,13 @@ const ICO_OUT = path.join(ROOT, 'release-templates', '_system-scripts', 'app-ico
 // pixels tall. Kept beside favicon.svg rather than replacing it: the web app
 // is never rendered at 16px.
 const SIMPLE_SVG = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="13" fill="#2563eb"/>
-  <text x="32" y="47" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif"
-        font-weight="700" font-size="44" fill="#fff">B</text>
+  <defs>
+    <linearGradient id="g" x1="8" y1="4" x2="58" y2="62"><stop stop-color="#8A4054"/><stop offset="1" stop-color="#351522"/></linearGradient>
+    <linearGradient id="gold" x1="17" y1="9" x2="48" y2="55"><stop stop-color="#F5E2BA"/><stop offset="1" stop-color="#C69A5C"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="13" fill="url(#g)"/>
+  <path d="M20 15v34h27" stroke="url(#gold)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 32h18" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
 </svg>`);
 
 // An uncompressed icon image: a BITMAPINFOHEADER whose height is doubled
