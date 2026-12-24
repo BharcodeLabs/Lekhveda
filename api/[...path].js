@@ -47,6 +47,7 @@ export default async function handler(req,res) {
     staff:'staff', attendance:'attendance', jobWork:'job-work', clientMaterial:'client-material'
   };
   if (collection === 'export' && req.method === 'GET') {
+    if (!['Owner','Admin'].includes(session.role)) return json(res,403,{error:'Only Owner or Admin can export workspace data.'});
     try {
       const keys = Object.entries(importMap);
       const values = await Promise.all(keys.map(([,dir]) =>
@@ -54,7 +55,8 @@ export default async function handler(req,res) {
       const data = Object.fromEntries(keys.map(([key],i)=>[key,Array.isArray(values[i].value)?values[i].value:[]]));
       const profile = await readStore(`tenants/${session.tenantId}/records/profile.json`,DEFAULT_PROFILE);
       const meta = await readStore(`tenants/${session.tenantId}/records/meta.json`,{});
-      return json(res,200,{...data,profile:profile.value,meta:meta.value,pictures:{},exportedAt:new Date().toISOString()});
+      const safeMeta = Object.fromEntries(Object.entries(meta.value || {}).filter(([key])=>!['applock','stafflogins'].includes(String(key).toLowerCase())));
+      return json(res,200,{...data,profile:profile.value,meta:safeMeta,pictures:{},exportedAt:new Date().toISOString()});
     } catch(e) { return json(res,e.status || 502,{error:e.message || 'Cloud export failed.'}); }
   }
   if (collection === 'import' && req.method === 'POST') {
@@ -93,7 +95,8 @@ export default async function handler(req,res) {
       if (data.meta && typeof data.meta === 'object' && !Array.isArray(data.meta)) {
         const path = `tenants/${session.tenantId}/records/meta.json`;
         const {sha} = await readStore(path,{});
-        if (overwrite || !sha) await writeStore(path,data.meta,sha);
+        const safeMeta = Object.fromEntries(Object.entries(data.meta).filter(([key])=>!['applock','stafflogins'].includes(String(key).toLowerCase())));
+        if (overwrite || !sha) await writeStore(path,safeMeta,sha);
       }
       return json(res,200,{success:true,counts,picturesImported:0,note:'Image attachments are not included in cloud backups yet.'});
     } catch(e) { return json(res,e.status || 502,{error:e.message || 'Cloud import failed.',counts}); }
