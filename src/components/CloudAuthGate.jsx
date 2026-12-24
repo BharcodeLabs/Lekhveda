@@ -155,7 +155,7 @@ export default function CloudAuthGate({ children }) {
       <div className="lekhveda-cloud-toolbar" style={{position:'fixed',zIndex:10000,right:16,top:16,display:'flex',gap:8,alignItems:'center',background:'rgba(255,248,244,.84)',border:'1px solid #eadfda',borderRadius:999,padding:'7px 10px 7px 14px',boxShadow:'0 4px 20px #32131b18',fontSize:12,color:'#58313a'}}>
         <span>{user?.name || user?.email} · {user?.role === 'Admin' ? 'Business Admin' : user?.role}</span>
         {businesses.length > 0 && <select aria-label="Active business workspace" value={user?.tenantId || 'default'} disabled={businessBusy || user?.role !== 'Owner'} onChange={e=>selectBusiness(e.target.value)} style={{...field,width:'auto',maxWidth:190,padding:'8px 10px',fontSize:12}}>
-          {businesses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
+          {businesses.filter(item=>item.active !== false).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
         </select>}
         {user?.role === 'Owner' && <><button onClick={()=>{setBusinessError('');setBusinessOpen(true);}} style={subtle}>＋ Business</button><button onClick={()=>{setBusinessError('');setBusinessManageOpen(true);}} style={subtle}>Manage businesses</button></>}
         {canManage && <button onClick={openTeam} style={subtle}>Team</button>}
@@ -186,7 +186,7 @@ export default function CloudAuthGate({ children }) {
           <div style={{display:'grid',gap:9,marginTop:16}}>
             {businesses.map(item=><div key={item.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,padding:'12px 14px',background:'#fff',border:'1px solid #eee3df',borderRadius:13}}>
               <div style={{minWidth:0}}><div style={{fontSize:14,fontWeight:700}}>{item.name} {item.id === user?.tenantId && <span style={{fontSize:10,color:'#7b3044'}}>· ACTIVE</span>}</div><div style={{fontSize:11,color:'#806f70'}}>{item.id === 'default' ? 'Default workspace' : item.active === false ? 'Archived workspace' : 'Business workspace'}</div></div>
-              {item.active === false ? <span style={{fontSize:11,color:'#806f70'}}>Archived</span> : item.id === 'default' || item.id === user?.tenantId ? <span style={{fontSize:11,color:'#806f70'}}>Protected</span> : <button type="button" onClick={()=>removeBusiness(item)} disabled={!!removingBusiness} style={{...subtle,color:'#9b2635',borderColor:'#edcbd0',opacity:removingBusiness===item.id?.7:1}}>{removingBusiness===item.id?'Removing…':'Remove'}</button>}
+              {item.active === false ? <span style={{fontSize:11,color:'#806f70'}}>Archived</span> : item.id === 'default' || item.id === user?.tenantId ? <span style={{fontSize:11,color:'#806f70'}}>Protected</span> : <button type="button" onClick={()=>removeBusiness(item)} disabled={!!removingBusiness} style={{...subtle,color:'#9b2635',borderColor:'#edcbd0',opacity:removingBusiness===item.id ? 0.7 : 1}}>{removingBusiness===item.id?'Removing…':'Remove'}</button>}
             </div>)}
           </div>
           {businessError && <p role="alert" style={{color:'#a52d38',fontSize:13,marginTop:12}}>{businessError}</p>}
@@ -208,7 +208,7 @@ export default function CloudAuthGate({ children }) {
             </div>
             {teamUsers.map(member=><div key={member.id} style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'center',padding:'11px 13px',background:'#fff',border:'1px solid #eee3df',borderRadius:12}}>
               <div><div style={{fontSize:14,fontWeight:700}}>{member.name}</div><div style={{fontSize:12,color:'#806f70'}}>{member.email}</div></div>
-              <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}><span style={{fontSize:11,fontWeight:700,color:'#6b3943',background:'#f4e9e7',borderRadius:999,padding:'6px 9px'}}>{member.role === 'Admin' ? 'Business Admin' : member.role}</span>{(user?.role === 'Owner' || (user?.role === 'Admin' && ['Staff','Viewer'].includes(member.role))) && <button type="button" onClick={()=>removeMember(member)} disabled={!!removingUser} style={{...subtle,color:'#9b2635',borderColor:'#edcbd0',padding:'7px 10px',opacity:removingUser===member.id?.7:1}}>{removingUser===member.id?'Removing…':'Remove'}</button>}</div>
+              <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}><span style={{fontSize:11,fontWeight:700,color:'#6b3943',background:'#f4e9e7',borderRadius:999,padding:'6px 9px'}}>{member.role === 'Admin' ? 'Business Admin' : member.role}</span>{(user?.role === 'Owner' || (user?.role === 'Admin' && ['Staff','Viewer'].includes(member.role))) && <button type="button" onClick={()=>removeMember(member)} disabled={!!removingUser} style={{...subtle,color:'#9b2635',borderColor:'#edcbd0',padding:'7px 10px',opacity:removingUser===member.id ? 0.7 : 1}}>{removingUser===member.id?'Removing…':'Remove'}</button>}</div>
             </div>)}
             {!teamLoading && teamUsers.length===0 && <p style={{fontSize:13,color:'#806f70'}}>No additional users yet.</p>}
           </div>
