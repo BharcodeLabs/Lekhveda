@@ -6,7 +6,7 @@
 // App colour: the app's own accent (buttons, the open menu item, links, focus
 // rings, progress bars). Printed invoices and PDFs keep their own accent (Print
 // & PDF settings); index.css puts the default back inside the invoice sheet.
-// The default blue puts nothing on the page: the CSS as it always was.
+// The default Lekhveda burgundy matches the product identity; users can still choose another accent.
 // A choice is stored even when it is the default, so a browser that picked
 // the default is not given another's choice back from the data folder.
 // Any colour is shifted lighter or darker until white text on it stays
@@ -14,9 +14,10 @@
 // 4.3:1 against the dark page, which is where the default blue sits.
 
 export const APP_COLOUR_KEY = 'freegstbill_appColour';
-export const DEFAULT_COLOUR = '#2563eb';
+export const DEFAULT_COLOUR = '#6f2638';
 export const APP_COLOURS = [
-  { name: 'Blue', hex: DEFAULT_COLOUR },
+  { name: 'Lekhveda Burgundy', hex: DEFAULT_COLOUR },
+  { name: 'Blue', hex: '#2563eb' },
   { name: 'Indigo', hex: '#4f46e5' },
   { name: 'Purple', hex: '#7c3aed' },
   { name: 'Teal', hex: '#0f766e' },
@@ -89,7 +90,16 @@ export function palette(hex) {
 const css = (sel, vars) => `${sel}{${Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(';')}}`;
 
 export function getAppColour() {
-  try { const v = localStorage.getItem(APP_COLOUR_KEY); return isHex(v) ? v.toLowerCase() : DEFAULT_COLOUR; } catch { return DEFAULT_COLOUR; }
+  try {
+    const v = localStorage.getItem(APP_COLOUR_KEY);
+    // The former default was blue and was persisted even when untouched.
+    // Migrate that legacy default to Lekhveda burgundy; explicit new choices remain intact.
+    if (String(v || '').toLowerCase() === '#2563eb') {
+      localStorage.setItem(APP_COLOUR_KEY, DEFAULT_COLOUR);
+      return DEFAULT_COLOUR;
+    }
+    return isHex(v) ? v.toLowerCase() : DEFAULT_COLOUR;
+  } catch { return DEFAULT_COLOUR; }
 }
 
 // Puts the colour on the page (one <style> tag); the default removes it.
