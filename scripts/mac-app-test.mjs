@@ -32,14 +32,18 @@ for (const k of ['deb', 'appimage', 'docker']) assert.equal(updateDownloadUrlFor
 const build = readFileSync(new URL('./build-mac-app.sh', import.meta.url), 'utf8');
 assert.match(build, /echo macapp > "\$APP_RES\/app\/install-kind\.txt"/);
 assert.ok(build.includes(MAC_DMG_NAME));
-// A web-only deployment does not ship the optional desktop release workflow.\n// If that workflow is present in a desktop distribution, keep checking its artifact name.\nconst macWorkflow = new URL('../.github/workflows/mac-app.yml', import.meta.url);\nif (existsSync(macWorkflow)) assert.ok(readFileSync(macWorkflow, 'utf8').includes(MAC_DMG_NAME));
+// A web-only deployment does not ship the optional desktop release workflow.
+// If that workflow is present in a desktop distribution, keep checking its artifact name.
+const macWorkflow = new URL('../.github/workflows/mac-app.yml', import.meta.url);
+if (existsSync(macWorkflow)) assert.ok(readFileSync(macWorkflow, 'utf8').includes(MAC_DMG_NAME));
 
 // v1.10.86 - the ZIP updaters' lines become the progress window's steps. Read
 // from the scripts themselves, so a reworded line fails here, not on a PC.
 assert.equal(updateStepFromLine(''), null);
 assert.equal(updateStepFromLine('  ============'), null);
 const tmpl = (f) => readFileSync(new URL(`../release-templates/_system-scripts/${f}`, import.meta.url), 'utf8');
-const stepsOf = (text) => [...new Set(text.split(/\r?\n/).map(updateStepFromLine).filter(Boolean).map((s) => s.step))];
+const stepsOf = (text) => [...new Set(text.split(/\r?
+/).map(updateStepFromLine).filter(Boolean).map((s) => s.step))];
 const winSteps = stepsOf(tmpl('update-windows.ps1'));
 const unixSteps = stepsOf(tmpl('update-unix.sh'));
 for (const s of ['Backing up your books...', 'Checking GitHub for the new version...', 'Downloading the new version...', 'Unpacking the new version...', 'Putting the new version in place...', 'Installing the parts it needs (this can take a few minutes)...', 'Done. Starting the new version...']) {
