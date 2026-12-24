@@ -32,5 +32,6 @@ jobs:
           node --check api/health.js
           node --check api/version.js
           node --check api/changelog.js
+          node --check scripts/make-owner-password-hash.mjs
       - name: Build Vercel frontend
         run: npm run build
