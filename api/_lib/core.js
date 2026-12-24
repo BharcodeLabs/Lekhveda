@@ -76,6 +76,14 @@ export function requireSession(req, res) {
 export async function requireActiveSession(req, res) {
   const session = requireSession(req, res);
   if (!session) return null;
+  const configuredOwnerEmail = String(process.env.LEKHVEDA_OWNER_EMAIL || '').trim().toLowerCase();
+  const isPlatformOwner = session.role === 'Owner' && session.id === 'owner'
+    && Boolean(configuredOwnerEmail) && session.email === configuredOwnerEmail;
+  if (session.role === 'Owner' && !isPlatformOwner) {
+    clearSession(res);
+    json(res,401,{error:'Platform Owner access is restricted to the configured global Owner account.'});
+    return null;
+  }
   try {
     const {value:businesses} = await loadBusinesses();
     const business = businesses.find(item => item.id === session.tenantId && item.active !== false);
@@ -84,12 +92,12 @@ export async function requireActiveSession(req, res) {
       json(res, 401, {error:'This business workspace is no longer active. Sign in to another workspace.'});
       return null;
     }
-    if (session.role !== 'Owner' && !hasActiveRental(business)) {
+    if (!isPlatformOwner && !hasActiveRental(business)) {
       clearSession(res);
       json(res, 402, {error:'This Lekhveda rental is pending payment, suspended, or expired. Contact your business administrator.'});
       return null;
     }
-    if (session.role !== 'Owner') {
+    if (!isPlatformOwner) {
       const {value:users} = await loadUsers(session.tenantId);
       const account = users.find(item => item.id === session.id && item.active !== false
         && item.email === session.email && item.role === session.role);
