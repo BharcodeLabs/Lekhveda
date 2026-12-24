@@ -21,6 +21,9 @@ export default function CloudAuthGate({ children }) {
   const [newMember,setNewMember] = useState({name:'',email:'',password:'',role:'Staff'});
   const [businesses,setBusinesses] = useState([]);
   const [businessOpen,setBusinessOpen] = useState(false);
+  const [businessManageOpen,setBusinessManageOpen] = useState(false);
+  const [removingBusiness,setRemovingBusiness] = useState('');
+  const [removingUser,setRemovingUser] = useState('');
   const [newBusinessName,setNewBusinessName] = useState('');
   const [businessError,setBusinessError] = useState('');
   const [businessBusy,setBusinessBusy] = useState(false);
@@ -92,6 +95,43 @@ export default function CloudAuthGate({ children }) {
     finally { setTeamLoading(false); }
   }
 
+  async function removeMember(member) {
+    const canRemove = user?.role === 'Owner' || (user?.role === 'Admin' && ['Staff','Viewer'].includes(member.role));
+    if (!canRemove || removingUser) return;
+    const confirmed = window.confirm(`Remove ${member.name} (${member.email}) from this business? They will no longer be able to sign in. Their business records will remain unchanged.`);
+    if (!confirmed) return;
+    setRemovingUser(member.id);
+    setTeamError('');
+    try {
+      const response = await fetch(`/api/users?id=${encodeURIComponent(member.id)}`,{method:'DELETE',credentials:'same-origin'});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not remove this member.');
+      setTeamUsers(current => current.filter(item => item.id !== member.id));
+    } catch(error) {
+      setTeamError(error.message || 'Could not remove this member.');
+    } finally {
+      setRemovingUser('');
+    }
+  }
+
+  async function removeBusiness(business) {
+    if (user?.role !== 'Owner' || !business || business.id === 'default' || business.id === user?.tenantId || removingBusiness) return;
+    const confirmed = window.confirm(`Remove the “${business.name}” workspace? It will be archived and hidden from sign-in and switching. Its stored records will be retained, not erased.`);
+    if (!confirmed) return;
+    setRemovingBusiness(business.id);
+    setBusinessError('');
+    try {
+      const response = await fetch('/api/businesses',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({action:'remove',businessId:business.id})});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not remove this business.');
+      setBusinesses(current => current.map(item => item.id === business.id ? {...item,active:false,archivedAt:data.archivedAt} : item));
+    } catch(error) {
+      setBusinessError(error.message || 'Could not remove this business.');
+    } finally {
+      setRemovingBusiness('');
+    }
+  }
+
   async function addMember(event) {
     event.preventDefault();
     setTeamLoading(true);
@@ -117,7 +157,7 @@ export default function CloudAuthGate({ children }) {
         {businesses.length > 0 && <select aria-label="Active business workspace" value={user?.tenantId || 'default'} disabled={businessBusy || user?.role !== 'Owner'} onChange={e=>selectBusiness(e.target.value)} style={{...field,width:'auto',maxWidth:190,padding:'8px 10px',fontSize:12}}>
           {businesses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
         </select>}
-        {user?.role === 'Owner' && <button onClick={()=>{setBusinessError('');setBusinessOpen(true);}} style={subtle}>＋ Business</button>}
+        {user?.role === 'Owner' && <><button onClick={()=>{setBusinessError('');setBusinessOpen(true);}} style={subtle}>＋ Business</button><button onClick={()=>{setBusinessError('');setBusinessManageOpen(true);}} style={subtle}>Manage businesses</button></>}
         {canManage && <button onClick={openTeam} style={subtle}>Team</button>}
         <button onClick={async()=>{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});setUser(null);delete document.documentElement.dataset.cloudRole;setStatus('login');}} style={primary}>Sign out</button>
       </div>
@@ -136,6 +176,22 @@ export default function CloudAuthGate({ children }) {
           </form>
         </section>
       </div>}
+      {businessManageOpen && user?.role === 'Owner' && <div role="dialog" aria-modal="true" aria-label="Manage businesses" style={{position:'fixed',inset:0,zIndex:10001,background:'#21131788',display:'grid',placeItems:'center',padding:16}}>
+        <section style={{width:'min(100%,620px)',maxHeight:'90vh',overflowY:'auto',background:'rgba(255,248,244,.94)',border:'1px solid rgba(255,255,255,.7)',borderRadius:22,padding:24,boxShadow:'0 24px 90px #1d0e1466',backdropFilter:'blur(24px)',color:'#29151a'}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12}}>
+            <div><div style={{fontSize:11,letterSpacing:2,color:'#8b5960',fontWeight:700}}>OWNER CONTROL</div><h2 style={{margin:'5px 0 0',fontSize:24}}>Manage businesses</h2></div>
+            <button onClick={()=>setBusinessManageOpen(false)} style={subtle}>Close</button>
+          </div>
+          <p style={{fontSize:13,color:'#806f70'}}>Remove an unused workspace to archive it. Its stored invoices and records are retained. The active workspace and the default workspace cannot be removed.</p>
+          <div style={{display:'grid',gap:9,marginTop:16}}>
+            {businesses.map(item=><div key={item.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,padding:'12px 14px',background:'#fff',border:'1px solid #eee3df',borderRadius:13}}>
+              <div style={{minWidth:0}}><div style={{fontSize:14,fontWeight:700}}>{item.name} {item.id === user?.tenantId && <span style={{fontSize:10,color:'#7b3044'}}>· ACTIVE</span>}</div><div style={{fontSize:11,color:'#806f70'}}>{item.id === 'default' ? 'Default workspace' : item.active === false ? 'Archived workspace' : 'Business workspace'}</div></div>
+              {item.active === false ? <span style={{fontSize:11,color:'#806f70'}}>Archived</span> : item.id === 'default' || item.id === user?.tenantId ? <span style={{fontSize:11,color:'#806f70'}}>Protected</span> : <button type="button" onClick={()=>removeBusiness(item)} disabled={!!removingBusiness} style={{...subtle,color:'#9b2635',borderColor:'#edcbd0',opacity:removingBusiness===item.id?.7:1}}>{removingBusiness===item.id?'Removing…':'Remove'}</button>}
+            </div>)}
+          </div>
+          {businessError && <p role="alert" style={{color:'#a52d38',fontSize:13,marginTop:12}}>{businessError}</p>}
+        </section>
+      </div>}
       {teamOpen && canManage && <div role="dialog" aria-modal="true" aria-label="Manage team" style={{position:'fixed',inset:0,zIndex:10001,background:'#21131788',display:'grid',placeItems:'center',padding:16}}>
         <section style={{width:'min(100%,680px)',maxHeight:'90vh',overflowY:'auto',background:'rgba(255,248,244,.92)',border:'1px solid rgba(255,255,255,.65)',borderRadius:22,padding:24,boxShadow:'0 24px 90px #1d0e1466',backdropFilter:'blur(24px)',color:'#29151a'}}>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12}}>
@@ -152,7 +208,7 @@ export default function CloudAuthGate({ children }) {
             </div>
             {teamUsers.map(member=><div key={member.id} style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'center',padding:'11px 13px',background:'#fff',border:'1px solid #eee3df',borderRadius:12}}>
               <div><div style={{fontSize:14,fontWeight:700}}>{member.name}</div><div style={{fontSize:12,color:'#806f70'}}>{member.email}</div></div>
-              <span style={{fontSize:11,fontWeight:700,color:'#6b3943',background:'#f4e9e7',borderRadius:999,padding:'6px 9px'}} >{member.role === 'Admin' ? 'Business Admin' : member.role}</span>
+              <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}><span style={{fontSize:11,fontWeight:700,color:'#6b3943',background:'#f4e9e7',borderRadius:999,padding:'6px 9px'}}>{member.role === 'Admin' ? 'Business Admin' : member.role}</span>{(user?.role === 'Owner' || (user?.role === 'Admin' && ['Staff','Viewer'].includes(member.role))) && <button type="button" onClick={()=>removeMember(member)} disabled={!!removingUser} style={{...subtle,color:'#9b2635',borderColor:'#edcbd0',padding:'7px 10px',opacity:removingUser===member.id?.7:1}}>{removingUser===member.id?'Removing…':'Remove'}</button>}</div>
             </div>)}
             {!teamLoading && teamUsers.length===0 && <p style={{fontSize:13,color:'#806f70'}}>No additional users yet.</p>}
           </div>
