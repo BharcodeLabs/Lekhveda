@@ -20,5 +20,15 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Check serverless API syntax
+        run: |
+          node --check api/_lib/core.js
+          node --check api/auth/login.js
+          node --check api/auth/me.js
+          node --check api/auth/logout.js
+          node --check api/users/index.js
+          node --check 'api/data/[collection].js'
+          node --check 'api/[...path].js'
+          node --check api/health.js
       - name: Build Vercel frontend
         run: npm run build
