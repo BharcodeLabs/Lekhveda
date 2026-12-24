@@ -1,8 +1,8 @@
 import crypto from 'node:crypto';
-import { json, requireSession, issueSession, setSession, loadBusinesses, saveBusinesses } from './_lib/core.js';
+import { json, requireActiveSession, issueSession, setSession, loadBusinesses, saveBusinesses } from './_lib/core.js';
 
 export default async function handler(req,res) {
-  const session = requireSession(req,res);
+  const session = await requireActiveSession(req,res);
   if (!session) return;
 
   if (req.method === 'GET') {
