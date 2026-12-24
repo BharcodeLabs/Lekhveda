@@ -85,6 +85,54 @@ export default async function handler(req,res) {
     } catch(e) { return json(res,e.status || 502,{error:e.message || 'Cloud import failed.',counts}); }
   }
 
+  if (collection === 'period-lock') {
+    const metaPath = `tenants/${session.tenantId}/records/meta.json`;
+    try {
+      const {value:meta,sha} = await readStore(metaPath,{});
+      const current = meta.periodLock && typeof meta.periodLock.upTo === 'string' ? meta.periodLock.upTo : '';
+      if (req.method === 'GET') return json(res,200,{upTo:/^\\d{4}-\\d{2}-\\d{2}$/.test(current)?current:''});
+      if (req.method === 'POST') {
+        if (!['Owner','Admin'].includes(session.role)) return json(res,403,{error:'Only Owner or Admin can close or reopen the books.'});
+        const upTo = String(req.body?.upTo ?? '');
+        if (upTo && !/^\\d{4}-\\d{2}-\\d{2}$/.test(upTo)) return json(res,400,{error:'Enter a valid date in YYYY-MM-DD format.'});
+        const next = {...meta};
+        if (upTo) next.periodLock = {upTo,at:new Date().toISOString()};
+        else delete next.periodLock;
+        await writeStore(metaPath,next,sha);
+        return json(res,200,{ok:true,upTo});
+      }
+    } catch(e) { return json(res,e.status || 502,{error:e.message || 'Could not update the book closing date.'}); }
+  }
+  if (collection === 'edit-history' && req.method === 'GET') {
+    try {
+      const {value} = await readStore(`tenants/${session.tenantId}/records/edit-history.json`,[]);
+      const limit = Math.min(1000,Math.max(1,Number(req.query.limit)||200));
+      return json(res,200,(Array.isArray(value)?value:[]).slice(-limit).reverse());
+    } catch(e) { return json(res,e.status || 502,{error:e.message || 'Could not read edit history.'}); }
+  }
+  if (collection === 'number-series' && parts[1] === 'rename' && req.method === 'POST') {
+    if (!['Owner','Admin'].includes(session.role)) return json(res,403,{error:'Only Owner or Admin can rename invoice series.'});
+    const {from,to} = req.body || {};
+    if (!from || !to || typeof from !== 'string' || typeof to !== 'string' || from === to) return json(res,400,{error:'A valid source and destination business key are required.'});
+    const metaPath = `tenants/${session.tenantId}/records/meta.json`;
+    try {
+      const {value:meta,sha} = await readStore(metaPath,{});
+      const series = {...(meta.invoiceNumberSeries || {})};
+      if (!series[from] || series[to]) return json(res,200,{moved:false});
+      series[to] = series[from]; delete series[from];
+      const next = {...meta,invoiceNumberSeries:series};
+      for (const key of Object.keys(next)) {
+        if (key.startsWith('counter_') && key.endsWith(`@${from}`)) {
+          const target = key.slice(0,-from.length)+to;
+          next[target] = Math.max(Number(next[target])||0,Number(next[key])||0);
+          delete next[key];
+        }
+      }
+      await writeStore(metaPath,next,sha);
+      return json(res,200,{moved:true});
+    } catch(e) { return json(res,e.status || 502,{error:e.message || 'Could not rename invoice series.'}); }
+  }
+
   if (collection === 'meta' && parts[1]) {
     const key = String(parts[1]);
     if (['applock','stafflogins'].includes(key.toLowerCase())) return json(res,403,{error:'This key is reserved for authentication.'});
