@@ -81,6 +81,10 @@ export default function CloudAuthGate({ children }) {
           <h3 style={{fontSize:15,margin:'22px 0 10px'}}>Current members</h3>
           {teamLoading && <p style={{fontSize:13,color:'#806f70'}}>Loading…</p>}
           <div style={{display:'grid',gap:8}}>
+            <div key="current-user" style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'center',padding:'11px 13px',background:'#fff',border:'1px solid #eee3df',borderRadius:12}}>
+              <div><div style={{fontSize:14,fontWeight:700}}>{user?.name || 'You'}</div><div style={{fontSize:12,color:'#806f70'}}>{user?.email}</div></div>
+              <span style={{fontSize:11,fontWeight:700,color:'#6b3943',background:'#f4e9e7',borderRadius:999,padding:'6px 9px'}}>{user?.role} · You</span>
+            </div>
             {teamUsers.map(member=><div key={member.id} style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'center',padding:'11px 13px',background:'#fff',border:'1px solid #eee3df',borderRadius:12}}>
               <div><div style={{fontSize:14,fontWeight:700}}>{member.name}</div><div style={{fontSize:12,color:'#806f70'}}>{member.email}</div></div>
               <span style={{fontSize:11,fontWeight:700,color:'#6b3943',background:'#f4e9e7',borderRadius:999,padding:'6px 9px'}}>{member.role}</span>
