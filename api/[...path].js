@@ -90,11 +90,11 @@ export default async function handler(req,res) {
     try {
       const {value:meta,sha} = await readStore(metaPath,{});
       const current = meta.periodLock && typeof meta.periodLock.upTo === 'string' ? meta.periodLock.upTo : '';
-      if (req.method === 'GET') return json(res,200,{upTo:/^\\d{4}-\\d{2}-\\d{2}$/.test(current)?current:''});
+      if (req.method === 'GET') return json(res,200,{upTo:/^\d{4}-\d{2}-\d{2}$/.test(current)?current:''});
       if (req.method === 'POST') {
         if (!['Owner','Admin'].includes(session.role)) return json(res,403,{error:'Only Owner or Admin can close or reopen the books.'});
         const upTo = String(req.body?.upTo ?? '');
-        if (upTo && !/^\\d{4}-\\d{2}-\\d{2}$/.test(upTo)) return json(res,400,{error:'Enter a valid date in YYYY-MM-DD format.'});
+        if (upTo && !/^\d{4}-\d{2}-\d{2}$/.test(upTo)) return json(res,400,{error:'Enter a valid date in YYYY-MM-DD format.'});
         const next = {...meta};
         if (upTo) next.periodLock = {upTo,at:new Date().toISOString()};
         else delete next.periodLock;
