@@ -3015,3 +3015,6 @@ export function splitPurchaseTax(tax, interstate) {
   const cgst = Math.round(t * 50) / 100;
   return { cgst, sgst: Math.round((t - cgst) * 100) / 100, igst: 0 };
 }
+
+// Kept as a compatibility export for legacy tests/modules; help links are disabled in Lekhveda.
+export const docsLink = () => '';
