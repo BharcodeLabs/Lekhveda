@@ -159,8 +159,8 @@ export async function loadBusinessScope(session) {
 function recordBusinessIdentity(record) {
   const profile = record?.data?.profile || {};
   return {
-    gstin: String(profile.gstin ?? record?.ownerGstin ?? '').trim().toUpperCase(),
-    name: String(profile.businessName ?? record?.ownerName ?? '').trim().toLowerCase()
+    gstin: String(profile.gstin || record?.ownerGstin || '').trim().toUpperCase(),
+    name: String(profile.businessName || record?.ownerName || '').trim().toLowerCase()
   };
 }
 
@@ -198,7 +198,7 @@ export function stampBusinessRecord(record, session, scope, {allowUnassigned = t
     error.status = 403;
     throw error;
   }
-  if (!identity.gstin && !identity.name && !allowUnassigned) return null;
+  if (!record.businessId && !identity.gstin && !identity.name && !allowUnassigned) return null;
   return {
     ...record,
     businessId: session.tenantId,
