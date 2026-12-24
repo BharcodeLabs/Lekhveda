@@ -1,4 +1,4 @@
-import { json, requireSession, readStore, writeStore, canWrite } from '../../_lib/core.js';
+import { json, requireSession, readStore, writeStore, canWrite, appendHistory } from '../../_lib/core.js';
 
 export default async function handler(req,res) {
   const session=requireSession(req,res); if(!session) return;
@@ -52,6 +52,16 @@ export default async function handler(req,res) {
         try {
           await writeStore(billsPath,[...bills,item],billsSha);
           await writeStore(trashPath,trash.filter(row=>String(row.id)!==id),trashSha);
+          try {
+            await appendHistory(session.tenantId,{
+              at:new Date().toISOString(),kind:'bills',action:'restored',
+              id:String(item.id||'').slice(0,100),
+              number:String(item.invoiceNumber||item.id||'').slice(0,80),
+              date:String(item.invoiceDate||'').slice(0,10),
+              total:Number.isFinite(Number(item.totalAmount))?Number(item.totalAmount):undefined,
+              actorRole:session.role
+            });
+          } catch(error) { console.warn('[lekhveda-history] restore append failed:',error.message); }
           return json(res,200,{success:true});
         } catch(error) { if(error.status!==409||attempt===3) throw error; }
       }
