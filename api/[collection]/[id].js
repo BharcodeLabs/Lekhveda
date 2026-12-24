@@ -15,6 +15,13 @@ export default async function handler(req,res) {
   if (!collection || !id) return json(res,404,{error:'API route not found.'});
 
   try {
+    if (collection === 'saved-pdf' && id === 'cancel-mark' && req.method === 'POST') {
+      return json(res,409,{error:'Saved-PDF folder operations are desktop-only. Download the invoice PDF from the browser instead.'});
+    }
+    if (collection === 'products' && id === 'price-update' && req.method === 'POST') {
+      return json(res,409,{error:'Bulk price-update import is not yet migrated to cloud storage.'});
+    }
+
     if (collection === 'meta') {
       const key = id;
       if (['applock','stafflogins'].includes(key.toLowerCase())) return json(res,403,{error:'This key is reserved for authentication.'});
