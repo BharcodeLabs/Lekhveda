@@ -1,8 +1,8 @@
 {
   "name": "lekhveda",
   "version": "1.0.0",
-  "description": "Lekhveda — GST billing and business management by Bharcode Labs.",
-  "author": "DiceCodes <Contact@dicecodes.com>",
+  "description": "Lekhveda — GST billing, accounting and business workspace by Bharcode Labs.",
+  "author": "Bharcode Labs",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -70,8 +70,7 @@
     "react",
     "vite",
     "expressjs",
-    "india",
-    "diceCodes"
+    "india"
   ],
   "type": "module",
   "engines": {
