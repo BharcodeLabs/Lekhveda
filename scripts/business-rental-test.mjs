@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { collectionPath, hasActiveRental, safeUser } from '../api/_lib/core.js';
 
 const future = new Date(Date.now() + 86400000).toISOString();
@@ -21,4 +22,12 @@ const safe = safeUser({id:'u1',email:'test@example.com',passwordHash:'secret',ro
 assert.equal(safe.passwordHash,undefined,'password hashes must not be returned to the browser');
 assert.equal(safe.role,'Admin');
 
-console.log('business-rental-test: 13 assertions passed');
+const businessApi = readFileSync(new URL('../api/businesses.js',import.meta.url),'utf8');
+const ownerUi = readFileSync(new URL('../src/components/CloudAuthGate.jsx',import.meta.url),'utf8');
+assert.match(businessApi,/action === 'restore'/,'archived tenants must have a restore endpoint');
+assert.doesNotMatch(businessApi,/item\.name\.toLowerCase\(\) === name\.toLowerCase\(\)/,'duplicate business names must be allowed');
+assert.match(ownerUi,/Owner Control Centre/,'global Owner must have a dedicated control centre');
+assert.match(ownerUi,/Restore tenant/,'Owner must have a tenant recovery action');
+assert.match(ownerUi,/ownerConsole/,'Owner console and customer workspace must be separate views');
+
+console.log('business-rental-test: 18 assertions passed');
