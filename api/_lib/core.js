@@ -186,6 +186,7 @@ export function stampBusinessRecord(record, session, scope, {allowUnassigned = t
     error.status = 403;
     throw error;
   }
+  if (record.businessId === session.tenantId) return record;
   const identity = recordBusinessIdentity(record);
   if (identity.gstin && scope.gstin && identity.gstin !== scope.gstin) {
     const error = new Error('This record belongs to a different business GSTIN.');
