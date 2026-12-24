@@ -31,6 +31,8 @@ export default async function handler(req,res) {
         const {value:current,sha} = await readStore(path,[]);
         const rows = Array.isArray(current) ? current : [];
         const retained = rows.filter(row => !belongsToBusiness(row,session,businessScope));
+        const hiddenIds = new Set(retained.map(row => String(row?.id ?? '')));
+        if (data.some(row => hiddenIds.has(String(row?.id ?? '')))) return json(res,409,{error:'A record ID is already used by another business in this workspace.'});
         await writeStore(path,[...retained,...data],sha);
       } else {
         const {sha} = await readStore(path,[]);
