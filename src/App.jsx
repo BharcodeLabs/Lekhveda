@@ -531,7 +531,7 @@ function App() {
   // v1.10.83 - the "Install as Desktop App" banner is gone. The browser icon
   // it made opens only a browser window: it cannot start the app's server, so
   // after a restart it showed "Needs a Quick Start". The installers' own
-  // Free GST Billing icon starts the server and opens the app.
+  // Lekhveda icon starts the server and opens the app.
 
   useEffect(() => {
     sessionStorage.setItem('gst_currentView', currentView);
@@ -853,7 +853,7 @@ function App() {
   const brand = profile || menuBrandCache;
   const ownBrand = !!brand?.showInMenu && !!String(brand?.businessName || '').trim();
   // The window's title bar shows the page and the business, like a desktop
-  // program ("Invoices - Dice Codes"), not the long search-engine title.
+  // program ("Invoices - Bharcode Labs"), not the long search-engine title.
   const pageEntry = NAV_EXTRAS[currentView] || menu.find(m => m.id === currentView);
   const pageLabel = pageEntry?.title || pageEntry?.label;
   const windowName = String(brand?.businessName || '').trim() || 'Lekhveda';
@@ -1103,13 +1103,13 @@ function App() {
           <div className="server-down-steps">
             <p className="server-down-hint">How to start it:</p>
             <ol>
-              <li>Double-click the <strong>Lekhveda</strong> icon on your Desktop (the blue <strong>B</strong>)</li>
+              <li>Double-click the <strong>Lekhveda</strong> icon on your Desktop (the burgundy-and-gold <strong>L</strong>)</li>
               <li>Or search <strong>"Lekhveda"</strong> in the Start Menu</li>
             </ol>
             {/* v1.10.83 - an icon made by the browser ("Install as Desktop App",
                 removed in this version) opens this window but cannot start the
                 app. Say so, or people keep clicking it. */}
-            <p className="server-down-hint">Opened this from a Chrome or Edge app icon? That icon cannot start the app. Use the Free GST Billing icon instead; you can remove the other one (right-click it, then Uninstall).</p>
+            <p className="server-down-hint">Opened this from a Chrome or Edge app icon? That icon cannot start the app. Use the Lekhveda desktop shortcut instead; you can remove the other one (right-click it, then Uninstall).</p>
           </div>
           <p className="server-down-safe">All your invoices, clients, and data are safely stored on your computer. They are never deleted or shared.</p>
           <div className="server-down-waiting">
@@ -1173,7 +1173,7 @@ function App() {
               : ownBrand ? <span className="sidebar-logo-letter">{brand.businessName.trim().charAt(0).toUpperCase()}</span>
                 : <span className="lekhveda-mark">L</span>}
           </div>
-          {/* "by DiceCodes" always stays, under their name too. */}
+          {/* "by Bharcode Labs" always stays, under their name too. */}
           <div className="sidebar-brand-text">
             <h2 className={`sidebar-title${ownBrand ? ' sidebar-title-own' : ''}`} title={ownBrand ? `${brand.businessName} - Free GST Billing` : undefined}>{ownBrand ? brand.businessName : 'Lekhveda'}</h2>
             <p className="sidebar-subtitle">BY BHARCODE LABS</p>
@@ -1418,7 +1418,7 @@ function App() {
           <SupportView />
         )}
         </Suspense>
-        {/* Version + DiceCodes line: Dashboard only, so it never takes space on working screens. */}
+        {/* Version + Bharcode Labs line: Dashboard only, so it never takes space on working screens. */}
         {currentView === 'dashboard' && <AppFooter onOpenSupport={() => setCurrentView('support')} />}
         </ErrorBoundary>
         </PageBarSlots.Provider>
