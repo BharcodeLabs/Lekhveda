@@ -42,8 +42,7 @@ if (existsSync(macWorkflow)) assert.ok(readFileSync(macWorkflow, 'utf8').include
 assert.equal(updateStepFromLine(''), null);
 assert.equal(updateStepFromLine('  ============'), null);
 const tmpl = (f) => readFileSync(new URL(`../release-templates/_system-scripts/${f}`, import.meta.url), 'utf8');
-const stepsOf = (text) => [...new Set(text.split(/\r?
-/).map(updateStepFromLine).filter(Boolean).map((s) => s.step))];
+const stepsOf = (text) => [...new Set(text.split(/\r?\n/).map(updateStepFromLine).filter(Boolean).map((s) => s.step))];
 const winSteps = stepsOf(tmpl('update-windows.ps1'));
 const unixSteps = stepsOf(tmpl('update-unix.sh'));
 for (const s of ['Backing up your books...', 'Checking GitHub for the new version...', 'Downloading the new version...', 'Unpacking the new version...', 'Putting the new version in place...', 'Installing the parts it needs (this can take a few minutes)...', 'Done. Starting the new version...']) {
