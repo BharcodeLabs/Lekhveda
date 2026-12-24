@@ -56,12 +56,12 @@ export default defineConfig({
       // gets `cleanupOutdatedCaches: true` so orphaned assets from a
       // previous version don't shadow the new ones.
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'og-preview.png'],
+      includeAssets: ['favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png'],
       manifest: {
         name: 'Lekhveda',
         short_name: 'Lekhveda',
-        description: 'Lekhveda by Bharcode Labs — GST billing, accounting, inventory and business management in one workspace.',
-        theme_color: '#5b1f2a',
+        description: 'Lekhveda by Bharcode Labs — a unified GST billing, accounting and business management workspace.',
+        theme_color: '#351522',
         background_color: '#f3f0ed',
         display: 'standalone',
         // display_override gives Edge / Chrome the option to render in a
@@ -132,9 +132,11 @@ export default defineConfig({
         // handle it (all modern desktop). The PNG entries point at files
         // that MUST be dropped into public/icons/ — see README.
         icons: [
-          { src: '/favicon.svg', sizes: 'any',       type: 'image/svg+xml' },
-          // SVG identity icon is the canonical Lekhveda app mark.
           { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/icons/maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
