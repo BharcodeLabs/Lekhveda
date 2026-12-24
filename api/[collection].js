@@ -327,6 +327,7 @@ export default async function handler(req,res) {
         const {value,sha} = await readStore(path,[]);
         const records = Array.isArray(value)?value:[];
         const previous = records.find(item=>String(item.id)===String(record.id));
+        if (session.role === 'Admin' && previous && !belongsToBusiness(previous,session,businessScope)) return json(res,403,{error:'This record belongs to another business and cannot be changed.'});
         if (await isPeriodLocked(collection,previous) || await isPeriodLocked(collection,record)) {
           return json(res,423,{error:'This record is dated within the closed accounting period.',code:'period-locked'});
         }
