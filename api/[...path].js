@@ -50,6 +50,7 @@ export default async function handler(req,res) {
       const index = records.findIndex(item=>String(item.id)===String(record.id));
       const overwrite = req.query.overwrite === '1' || req.query.overwrite === 'true';
       if (index >= 0 && collection === 'bills' && !overwrite) return json(res,409,{error:'A bill with this invoice number already exists',invoiceNumber:record.id});
+      if (JSON.stringify(record).length > 700000) return json(res,413,{error:'Record exceeds the cloud storage limit.'});
       const next = [...records];
       if (index >= 0) next[index] = record; else next.push(record);
       await writeStore(path,next,sha);
