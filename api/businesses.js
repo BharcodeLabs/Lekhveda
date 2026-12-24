@@ -54,5 +54,25 @@ export default async function handler(req,res) {
     }
   }
 
+  if (action === 'remove') {
+    if (session.role !== 'Owner') return json(res,403,{error:'Only the Owner can remove business workspaces.'});
+    const businessId = String(req.body?.businessId || '');
+    if (!businessId || businessId === 'default') return json(res,400,{error:'The default workspace cannot be removed.'});
+    if (businessId === session.tenantId) return json(res,409,{error:'Switch to another business before removing this workspace.'});
+    try {
+      const {value:businesses,sha} = await loadBusinesses();
+      const target = businesses.find(item => item.id === businessId);
+      if (!target || target.active === false) return json(res,404,{error:'Active business workspace not found.'});
+      const activeCount = businesses.filter(item => item.active !== false).length;
+      if (activeCount <= 1) return json(res,409,{error:'At least one active business workspace must remain.'});
+      const archivedAt = new Date().toISOString();
+      const next = businesses.map(item => item.id === businessId ? {...item,active:false,archivedAt} : item);
+      await saveBusinesses(next,sha);
+      return json(res,200,{success:true,businessId,archivedAt,preserved:true});
+    } catch(error) {
+      return json(res,error.status || 502,{error:error.message || 'Could not remove business.'});
+    }
+  }
+
   return json(res,400,{error:'Unknown business action.'});
 }
