@@ -1155,7 +1155,7 @@ function App() {
           {/* v1.10.86 - a dot when something inside the menu has one. */}
           <NavDot dot={anyDot} />
         </button>
-        <span className="mobile-topbar-title">GST Billing</span>
+        <span className="mobile-topbar-title">Lekhveda</span>
         <span className="mobile-topbar-business">{profile?.businessName || ''}</span>
         {searchBox}
         <LockButton />
@@ -1188,7 +1188,7 @@ function App() {
             menu. v1.10.87 (maintainer) - on a PC it is in the top bar again,
             before Search; the menu keeps it on a phone (index.css). */}
         <div className="sidebar-free-row">
-          <span className="topbar-free" title="Free forever: no paid version, no locked features, no ads, no tracking. Works on this computer, even offline.">Free forever</span>
+          <span className="topbar-free" title="Lekhveda cloud workspace by Bharcode Labs.">Lekhveda</span>
         </div>
 
         <div className="profile-switcher" ref={profileMenuRef} style={{ position: 'relative' }}>
