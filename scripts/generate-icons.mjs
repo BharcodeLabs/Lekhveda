@@ -39,7 +39,7 @@ const svgBuffer = fs.readFileSync(SRC_SVG);
 // background rectangle in the same colour as the SVG's outer chip.
 async function renderPng(size, purpose) {
   if (purpose === 'maskable') {
-    // Pre-render the SVG at 62% inside a solid #1e40af background.
+    // Pre-render the SVG at 62% inside a solid #351522 background.
     const inner = Math.round(size * 0.62);
     const innerPng = await sharp(svgBuffer).resize(inner, inner).png().toBuffer();
     const gap = Math.round((size - inner) / 2);
