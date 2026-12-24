@@ -101,6 +101,11 @@ export default async function handler(req,res) {
 
   // The desktop app's local PIN and paired-device mechanisms are intentionally
   // superseded by the authenticated cloud session and Team roles in production.
+  // Profile images are stored inline in the cloud profile for this first
+  // migration; there is no local picture directory to compact on Vercel.
+  if (collection === 'pictures-to-slim' && req.method === 'GET') return json(res,200,{names:[]});
+  if (collection === 'pictures' && req.method === 'POST') return json(res,409,{error:'Picture compaction is not required for cloud-stored profile images.'});
+
   if (collection === 'lock') {
     if (req.method === 'GET' && parts[1] === 'staff') return json(res,200,{pinSet:false,staff:[]});
     if (req.method === 'GET' && parts.length === 1) return json(res,200,{enabled:false,length:0,lengths:[],staffOn:false});
