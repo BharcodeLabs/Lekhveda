@@ -72,7 +72,7 @@ export default function CloudAuthGate({ children }) {
     fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'})
       .then(async r => {
         if (!alive) return;
-        if (r.ok) { const data=await r.json(); setUser(data.user); setStatus('authenticated'); try { await loadBusinesses(); } catch { /* workspace list can be retried from the selector */ } }
+        if (r.ok) { const data=await r.json(); setUser(data.user); document.documentElement.dataset.cloudRole = data.user?.role || ''; setStatus('authenticated'); try { await loadBusinesses(); } catch { /* workspace list can be retried from the selector */ } }
         else setStatus('login');
       })
       .catch(() => { if (alive) { setStatus('unavailable'); setError('Cannot reach Lekhveda cloud services. Check your connection and try again.'); } });
@@ -119,7 +119,7 @@ export default function CloudAuthGate({ children }) {
         </select>}
         {user?.role === 'Owner' && <button onClick={()=>{setBusinessError('');setBusinessOpen(true);}} style={subtle}>＋ Business</button>}
         {canManage && <button onClick={openTeam} style={subtle}>Team</button>}
-        <button onClick={async()=>{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});setUser(null);setStatus('login');}} style={primary}>Sign out</button>
+        <button onClick={async()=>{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});setUser(null);delete document.documentElement.dataset.cloudRole;setStatus('login');}} style={primary}>Sign out</button>
       </div>
       {businessOpen && user?.role === 'Owner' && <div role="dialog" aria-modal="true" aria-label="Create business workspace" style={{position:'fixed',inset:0,zIndex:10002,background:'#21131788',display:'grid',placeItems:'center',padding:16}}>
         <section style={{width:'min(100%,480px)',background:'rgba(255,248,244,.94)',border:'1px solid rgba(255,255,255,.7)',borderRadius:24,padding:26,boxShadow:'0 24px 90px #1d0e1466',backdropFilter:'blur(28px)',color:'#29151a'}}>
@@ -179,7 +179,7 @@ export default function CloudAuthGate({ children }) {
   return <main style={shell}><section style={card}>
     <div style={{display:'flex',alignItems:'center',gap:13,marginBottom:10}}><div aria-hidden="true" style={{width:52,height:52,display:'grid',placeItems:'center',borderRadius:16,background:'linear-gradient(145deg,#f2dfb8,#bd9255)',color:'#421a29',font:'700 32px Georgia,serif',boxShadow:'0 8px 22px #32131b22'}}>L</div><div><div style={{fontSize:10,letterSpacing:2,color:'#8b5960',fontWeight:800}}>BHARCODE LABS</div><h1 style={{font:'600 32px Georgia,serif',margin:'2px 0 0',letterSpacing:-1,color:'#351522'}}>Lekhveda</h1></div></div>
     <p style={{margin:'0 0 26px',color:'#806f70'}}>Sign in to your business workspace.</p>
-    <form onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email,password})});const data=await r.json();if(!r.ok)throw new Error(data.error || 'Sign in failed.');setUser(data.user);setStatus('authenticated');try{await loadBusinesses();}catch{}}catch(err){setError(err.message || 'Unable to sign in.');}finally{setBusy(false);}}}>
+    <form onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email,password})});const data=await r.json();if(!r.ok)throw new Error(data.error || 'Sign in failed.');setUser(data.user);document.documentElement.dataset.cloudRole=data.user?.role || '';setStatus('authenticated');try{await loadBusinesses();}catch{}}catch(err){setError(err.message || 'Unable to sign in.');}finally{setBusy(false);}}}>
       <label style={{display:'block',fontSize:13,fontWeight:600,marginBottom:7}}>Email address</label>
       <input style={{...field,marginBottom:16}} type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required/>
       <label style={{display:'block',fontSize:13,fontWeight:600,marginBottom:7}}>Password</label>
