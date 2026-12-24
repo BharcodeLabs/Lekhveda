@@ -44,7 +44,7 @@ export default async function handler(req,res) {
         const {value:meta}=await readStore(`tenants/${session.tenantId}/records/meta.json`,{});
         const upTo=String(meta?.periodLock?.upTo||'');
         const date=String(item.invoiceDate||'');
-        if(/^\\d{4}-\\d{2}-\\d{2}$/.test(date)&&/^\\d{4}-\\d{2}-\\d{2}$/.test(upTo)&&date<=upTo)
+        if(/^\d{4}-\d{2}-\d{2}$/.test(date)&&/^\d{4}-\d{2}-\d{2}$/.test(upTo)&&date<=upTo)
           return json(res,423,{error:'This invoice is dated within the closed accounting period.',code:'period-locked'});
         const {value:billsValue,sha:billsSha}=await readStore(billsPath,[]);
         const bills=Array.isArray(billsValue)?billsValue:[];
