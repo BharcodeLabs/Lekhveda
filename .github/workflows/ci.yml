@@ -1,5 +1,7 @@
 name: Lekhveda CI
 
+# Cloud migration gate: API syntax, regression tests, lint, and Vite build.
+
 on:
   push:
     branches: [main]
