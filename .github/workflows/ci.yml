@@ -28,7 +28,9 @@ jobs:
           node --check api/auth/logout.js
           node --check api/users/index.js
           node --check 'api/data/[collection].js'
-          node --check 'api/[...path].js'
+          node --check 'api/[collection].js'
+          node --check 'api/[collection]/[id].js'
+          node --check 'api/[collection]/[id]/[action].js'
           node --check api/health.js
           node --check api/version.js
           node --check api/changelog.js
