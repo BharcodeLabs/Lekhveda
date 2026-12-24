@@ -496,7 +496,10 @@ function App() {
             // (#288) Left to the owner or a login with Settings: the server refuses others.
             if (can(currentStaff(), 'settings')) slimSavedPictures().then((slim) => { if (slim && !cancelled) setProfile(slim); })
               .catch((e) => console.warn('Could not make the older pictures smaller:', e?.message || e));
-            if (!p.businessName && !localStorage.getItem('freegstbill_onboarded')) {
+            // Cloud users should land on the dashboard immediately. The legacy
+            // WelcomeGuide is a desktop first-run flow; business details can be
+            // completed later from Settings without blocking the web workspace.
+            if (!import.meta.env.PROD && !p.businessName && !localStorage.getItem('freegstbill_onboarded')) {
               setShowWelcome(true);
             }
             setFirstOpen(false);
