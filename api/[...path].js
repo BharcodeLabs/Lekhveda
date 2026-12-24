@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 const MAP = new Set([
   'bills','clients','products','expenses','receipts','purchases','suppliers',
   'purchase-orders','debit-notes','cash-book','transfers','stock-adjustments',
-  'bank-statements','templates','recurring','productions'
+  'bank-statements','templates','recurring','productions','profiles'
 ]);
 const DEFAULT_PROFILE = {
   businessName:'', address:'', state:'', gstin:'', pan:'', email:'', phone:'',
@@ -18,6 +18,49 @@ export default async function handler(req,res) {
   if (!collection) return json(res,404,{error:'API route not found.'});
   const session = requireSession(req,res);
   if (!session) return;
+
+  if (collection === 'meta' && parts[1]) {
+    const key = String(parts[1]);
+    if (['applock','stafflogins'].includes(key.toLowerCase())) return json(res,403,{error:'This key is reserved for authentication.'});
+    const path = `tenants/${session.tenantId}/records/meta.json`;
+    try {
+      if (req.method === 'GET' && parts.length === 2) {
+        const {value} = await readStore(path,{});
+        return json(res,200,{value:value[key] ?? null});
+      }
+      if (req.method === 'POST' && parts.length === 2) {
+        if (!['Owner','Admin'].includes(session.role)) return json(res,403,{error:'Only Owner or Admin can change shared settings.'});
+        if (!req.body || !Object.prototype.hasOwnProperty.call(req.body,'value')) return json(res,400,{error:'A value is required.'});
+        const {value,sha} = await readStore(path,{});
+        await writeStore(path,{...value,[key]:req.body.value},sha);
+        return json(res,200,{success:true});
+      }
+      if (req.method === 'POST' && parts[2] === 'raise' && /^counter_/.test(key)) {
+        if (!canWrite(session,'bills')) return json(res,403,{error:'Write access denied.'});
+        const requested = Math.floor(Number(req.body?.value));
+        if (!Number.isFinite(requested) || requested < 1 || requested > 999999999) return json(res,400,{error:'Invalid counter value.'});
+        const {value,sha} = await readStore(path,{});
+        const next = Math.max(requested,Math.floor(Number(value[key])||0));
+        if (next > (Number(value[key])||0)) await writeStore(path,{...value,[key]:next},sha);
+        return json(res,200,{value:next});
+      }
+      if (req.method === 'POST' && parts[2] === 'increment' && /^counter_/.test(key)) {
+        if (!canWrite(session,'bills')) return json(res,403,{error:'Write access denied.'});
+        for (let attempt=0; attempt<4; attempt++) {
+          const {value,sha} = await readStore(path,{});
+          const last = Math.max(0,Math.floor(Number(value[key])||0));
+          const start = Math.min(999999999,Math.max(1,Math.floor(Number(req.body?.start)||1)));
+          const next = Math.max(last+1,start);
+          try {
+            await writeStore(path,{...value,[key]:next},sha);
+            return json(res,200,{value:next});
+          } catch(error) {
+            if (error.status !== 409 || attempt === 3) throw error;
+          }
+        }
+      }
+    } catch(e) { return json(res,e.status || 502,{error:e.message || 'Cloud metadata operation failed.'}); }
+  }
 
   if (collection === 'profile') {
     const path = `tenants/${session.tenantId}/records/profile.json`;
