@@ -6,7 +6,7 @@ const SESSION_TTL = 60 * 60 * 12;
 const COLLECTIONS = new Set([
   'bills','clients','products','expenses','receipts','purchases','suppliers',
   'purchase-orders','debit-notes','cash-book','transfers','stock-adjustments',
-  'bank-statements','templates','recurring','productions','meta','profile'
+  'bank-statements','templates','recurring','productions','staff','attendance','job-work','client-material','meta','profile'
 ]);
 
 export function json(res, status, payload) {
