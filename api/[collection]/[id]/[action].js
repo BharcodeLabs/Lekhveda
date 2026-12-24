@@ -1,7 +1,8 @@
-import { json, requireSession, readStore, writeStore, canWrite, appendHistory } from '../../_lib/core.js';
+import { json, requireSession, readStore, writeStore, canWrite, appendHistory, loadBusinessScope, belongsToBusiness } from '../../_lib/core.js';
 
 export default async function handler(req,res) {
   const session=requireSession(req,res); if(!session) return;
+  const businessScope=session.role==='Admin' ? await loadBusinessScope(session) : null;
   const collection=String(req.query?.collection||'');
   const id=String(req.query?.id||'');
   const action=String(req.query?.action||'');
@@ -41,6 +42,7 @@ export default async function handler(req,res) {
         const trash=Array.isArray(trashValue)?trashValue:[];
         const item=trash.find(row=>String(row.id)===id);
         if(!item) return json(res,404,{error:'Trashed invoice not found.'});
+        if(session.role==='Admin' && !belongsToBusiness(item,session,businessScope)) return json(res,403,{error:'This invoice is outside your assigned business.'});
         const {value:meta}=await readStore(`tenants/${session.tenantId}/records/meta.json`,{});
         const upTo=String(meta?.periodLock?.upTo||'');
         const date=String(item.invoiceDate||'');
