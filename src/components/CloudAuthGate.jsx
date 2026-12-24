@@ -61,7 +61,7 @@ export default function CloudAuthGate({ children }) {
   }
 
   if (!enabled || status === 'local') return children;
-  if (status === 'checking') return <div style={shell}><div style={card}><div style={{fontSize:12,letterSpacing:2,color:'#8b5960',fontWeight:700}}>BHARCODE LABS</div><h1 style={{margin:'10px 0 4px',fontSize:30}}>Lekhveda</h1><p style={{color:'#806f70'}}>Securing your workspace…</p></div></div>;
+  if (status === 'checking') return <div style={shell}><div style={card}><div style={{display:'flex',alignItems:'center',gap:12}}><div aria-hidden="true" style={{width:46,height:46,display:'grid',placeItems:'center',borderRadius:14,background:'linear-gradient(145deg,#f2dfb8,#bd9255)',color:'#421a29',font:'700 29px Georgia,serif',boxShadow:'0 8px 22px #32131b22'}}>L</div><div><div style={{fontSize:10,letterSpacing:2,color:'#8b5960',fontWeight:800}}>BHARCODE LABS</div><h1 style={{margin:'2px 0 0',font:'600 29px Georgia,serif',color:'#351522'}}>Lekhveda</h1></div></div><p style={{color:'#806f70'}}>Securing your workspace…</p></div></div>;
 
   if (status === 'authenticated') {
     const canManage = ['Owner','Admin'].includes(user?.role);
@@ -72,7 +72,7 @@ export default function CloudAuthGate({ children }) {
         <button onClick={async()=>{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});setUser(null);setStatus('login');}} style={primary}>Sign out</button>
       </div>
       {teamOpen && canManage && <div role="dialog" aria-modal="true" aria-label="Manage team" style={{position:'fixed',inset:0,zIndex:10001,background:'#21131788',display:'grid',placeItems:'center',padding:16}}>
-        <section style={{width:'min(100%,680px)',maxHeight:'90vh',overflowY:'auto',background:'rgba(255,248,244,.97)',borderRadius:22,padding:24,boxShadow:'0 24px 90px #1d0e1466',color:'#29151a'}}>
+        <section style={{width:'min(100%,680px)',maxHeight:'90vh',overflowY:'auto',background:'rgba(255,248,244,.92)',border:'1px solid rgba(255,255,255,.65)',borderRadius:22,padding:24,boxShadow:'0 24px 90px #1d0e1466',backdropFilter:'blur(24px)',color:'#29151a'}}>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12}}>
             <div><div style={{fontSize:11,letterSpacing:2,color:'#8b5960',fontWeight:700}}>WORKSPACE ACCESS</div><h2 style={{margin:'5px 0 0',fontSize:24}}>Manage team</h2></div>
             <button onClick={()=>setTeamOpen(false)} style={subtle}>Close</button>
@@ -111,8 +111,7 @@ export default function CloudAuthGate({ children }) {
   }
 
   return <main style={shell}><section style={card}>
-    <div style={{fontSize:12,letterSpacing:2,color:'#8b5960',fontWeight:700}}>BHARCODE LABS</div>
-    <h1 style={{fontSize:32,margin:'10px 0 4px',letterSpacing:-1}}>Lekhveda</h1>
+    <div style={{display:'flex',alignItems:'center',gap:13,marginBottom:10}}><div aria-hidden="true" style={{width:52,height:52,display:'grid',placeItems:'center',borderRadius:16,background:'linear-gradient(145deg,#f2dfb8,#bd9255)',color:'#421a29',font:'700 32px Georgia,serif',boxShadow:'0 8px 22px #32131b22'}}>L</div><div><div style={{fontSize:10,letterSpacing:2,color:'#8b5960',fontWeight:800}}>BHARCODE LABS</div><h1 style={{font:'600 32px Georgia,serif',margin:'2px 0 0',letterSpacing:-1,color:'#351522'}}>Lekhveda</h1></div></div>
     <p style={{margin:'0 0 26px',color:'#806f70'}}>Sign in to your business workspace.</p>
     <form onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email,password})});const data=await r.json();if(!r.ok)throw new Error(data.error || 'Sign in failed.');setUser(data.user);setStatus('authenticated');}catch(err){setError(err.message || 'Unable to sign in.');}finally{setBusy(false);}}}>
       <label style={{display:'block',fontSize:13,fontWeight:600,marginBottom:7}}>Email address</label>
