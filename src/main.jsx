@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import App from './App.jsx'
+import CloudAuthGate from './components/CloudAuthGate.jsx'
 import AppLockGate from './components/AppLock.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { toast } from './components/Toast.jsx'
@@ -200,11 +201,13 @@ restorePrefs().catch(() => false).then((restored) => {
       {/* v1.10.83 - two last lines against a white screen: around the
           PIN gate, and around the app inside it. */}
       <ErrorBoundary>
+        <CloudAuthGate>
         <AppLockGate>
           <ErrorBoundary>
             <App />
           </ErrorBoundary>
         </AppLockGate>
+        </CloudAuthGate>
       </ErrorBoundary>
     </StrictMode>,
   )
