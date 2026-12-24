@@ -12,7 +12,10 @@ const DEFAULT_PROFILE = {
 };
 
 export default async function handler(req,res) {
-  const parts = Array.isArray(req.query.path) ? req.query.path : [];
+  // Vercel supplies a single dynamic segment as a string and deeper paths as an array.
+  // Treating the single-segment form as [] made /api/profile return 404 on production.
+  const rawPath = req.query.path;
+  const parts = Array.isArray(rawPath) ? rawPath : (rawPath ? [rawPath] : []);
   const collection = String(parts[0] || '');
   const id = parts[1] ? String(parts[1]) : '';
   if (!collection) return json(res,404,{error:'API route not found.'});
