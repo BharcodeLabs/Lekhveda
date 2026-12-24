@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 const shell = { minHeight:'100vh', display:'grid', placeItems:'center', padding:24, background:'radial-gradient(circle at 15% 10%, rgba(191,151,112,.22), transparent 30%), radial-gradient(circle at 85% 90%, rgba(111,38,56,.24), transparent 34%), linear-gradient(135deg,#211019,#3b1928 58%,#1e1119)', color:'#fff8f1', fontFamily:'Inter, system-ui, sans-serif' };
 const card = { width:'min(100%, 420px)', background:'rgba(255,248,244,.94)', border:'1px solid rgba(255,255,255,.55)', borderRadius:26, padding:34, boxShadow:'0 28px 90px rgba(0,0,0,.28)', backdropFilter:'blur(28px)' };
@@ -25,12 +25,12 @@ export default function CloudAuthGate({ children }) {
   const [businessError,setBusinessError] = useState('');
   const [businessBusy,setBusinessBusy] = useState(false);
 
-  async function loadBusinesses() {
+  const loadBusinesses = useCallback(async () => {
     const response = await fetch('/api/businesses',{credentials:'same-origin',cache:'no-store'});
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Could not load business workspaces.');
     setBusinesses(data.businesses || []);
-  }
+  }, []);
 
   async function selectBusiness(businessId) {
     if (!businessId || businessId === user?.tenantId) return;
@@ -77,7 +77,7 @@ export default function CloudAuthGate({ children }) {
       })
       .catch(() => { if (alive) { setStatus('unavailable'); setError('Cannot reach Lekhveda cloud services. Check your connection and try again.'); } });
     return () => { alive=false; };
-  },[enabled]);
+  },[enabled,loadBusinesses]);
 
   async function openTeam() {
     setTeamOpen(true);
@@ -112,7 +112,7 @@ export default function CloudAuthGate({ children }) {
   if (status === 'authenticated') {
     const canManage = ['Owner','Admin'].includes(user?.role);
     return <>
-      <div style={{position:'fixed',zIndex:10000,right:16,top:16,display:'flex',gap:8,alignItems:'center',background:'rgba(255,248,244,.84)',border:'1px solid #eadfda',borderRadius:999,padding:'7px 10px 7px 14px',boxShadow:'0 4px 20px #32131b18',fontSize:12,color:'#58313a'}}>
+      <div className="lekhveda-cloud-toolbar" style={{position:'fixed',zIndex:10000,right:16,top:16,display:'flex',gap:8,alignItems:'center',background:'rgba(255,248,244,.84)',border:'1px solid #eadfda',borderRadius:999,padding:'7px 10px 7px 14px',boxShadow:'0 4px 20px #32131b18',fontSize:12,color:'#58313a'}}>
         <span>{user?.name || user?.email} · {user?.role}</span>
         {businesses.length > 0 && <select aria-label="Active business workspace" value={user?.tenantId || 'default'} disabled={businessBusy || user?.role !== 'Owner'} onChange={e=>selectBusiness(e.target.value)} style={{...field,width:'auto',maxWidth:190,padding:'8px 10px',fontSize:12}}>
           {businesses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
