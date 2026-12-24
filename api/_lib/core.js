@@ -69,6 +69,37 @@ export function requireSession(req, res) {
   if (!session) { json(res, 401, { error: 'Authentication required' }); return null; }
   return session;
 }
+
+// Re-check cloud account and workspace status on every protected API request.
+// Removing a member or archiving a business therefore revokes existing cookies,
+// not just the ability to sign in again.
+export async function requireActiveSession(req, res) {
+  const session = requireSession(req, res);
+  if (!session) return null;
+  try {
+    const {value:businesses} = await loadBusinesses();
+    const business = businesses.find(item => item.id === session.tenantId && item.active !== false);
+    if (!business) {
+      clearSession(res);
+      json(res, 401, {error:'This business workspace is no longer active. Sign in to another workspace.'});
+      return null;
+    }
+    if (session.role !== 'Owner') {
+      const {value:users} = await loadUsers(session.tenantId);
+      const account = users.find(item => item.id === session.id && item.active !== false
+        && item.email === session.email && item.role === session.role);
+      if (!account) {
+        clearSession(res);
+        json(res, 401, {error:'This team account has been removed or deactivated. Sign in with an active account.'});
+        return null;
+      }
+    }
+    return session;
+  } catch (error) {
+    json(res, 503, {error:'Could not verify workspace access. Please retry.'});
+    return null;
+  }
+}
 export function canRead(session) { return ['Owner','Admin','Staff','Viewer'].includes(session.role); }
 export function canWrite(session, collection) {
   if (session.role === 'Owner' || session.role === 'Admin') return true;
