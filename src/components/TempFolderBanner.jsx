@@ -5,7 +5,6 @@
 import { useEffect, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { getFolderSafety, FOLDERS_CHANGED } from '../store';
-import { docsLink } from '../utils';
 
 const LATER_KEY = 'fgsb_tempFolderLater';
 
@@ -64,7 +63,6 @@ export default function TempFolderBanner({ onOpenSettings }) {
         )}
         <div className="temp-folder-actions">
           {onOpenSettings && <button type="button" className="btn btn-primary" onClick={() => onOpenSettings(books ? 'section-backupzip' : 'section-datafolders')} title="Open Settings, Data & Backups">Open Data &amp; Backups</button>}
-          <a className="btn btn-secondary" href={docsLink('troubleshooting#temp-folder')} target="_blank" rel="noopener noreferrer" title="Open the guide in your browser">How to fix it</a>
           <button type="button" className="btn btn-secondary" onClick={remindLater} title="Hide this until the app is opened again">Remind me later</button>
         </div>
       </div>
