@@ -113,6 +113,24 @@ export async function writeStore(path, value, sha = null) {
   const result = await github(path, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   return result.content?.sha || null;
 }
+
+export async function appendHistory(tenantId, entry) {
+  const path = `tenants/${tenantId}/records/edit-history.json`;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const {value,sha} = await readStore(path, []);
+    const rows = Array.isArray(value) ? value : [];
+    const next = [...rows, entry].slice(-1000);
+    if (JSON.stringify(next).length > 700000) return false;
+    try {
+      await writeStore(path, next, sha);
+      return true;
+    } catch (error) {
+      if (error.status !== 409 || attempt === 3) throw error;
+    }
+  }
+  return false;
+}
+
 export function collectionPath(session, collection) {
   if (!COLLECTIONS.has(collection)) return null;
   return `tenants/${session.tenantId}/records/${collection}.json`;
