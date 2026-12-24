@@ -2,7 +2,7 @@
 
 **GST billing and business management — Bharcode Labs**
 
-Lekhveda is an adaptation of the open-source DiceCodes Free GST Billing Software, rebranded and being migrated to a Vercel-hosted, multi-user application.
+Lekhveda is a business management workspace maintained by Bharcode Labs. It brings GST invoicing, accounting workflows, inventory, purchases, expenses, reporting and team access together in one desktop-style interface.
 
 ## Project status
 
@@ -34,9 +34,9 @@ Lekhveda is an adaptation of the open-source DiceCodes Free GST Billing Software
 
 The GitHub data repository must remain private. Its access token is a server-side Vercel environment variable and must never be exposed to browser code.
 
-## Features inherited from DiceCodes
+## Lekhveda workspace capabilities
 
-The imported application includes GST invoices, quotations, credit notes, delivery challans, CGST/SGST/IGST calculations, clients, products, purchases, inventory, expenses, receipts, recurring billing, GST return exports and reports. Not every inherited feature is yet connected to the new cloud API.
+Lekhveda includes GST invoices, quotations, credit notes, delivery challans, CGST/SGST/IGST calculations, clients, products, purchases, inventory, expenses, receipts, recurring billing, GST return exports and reports. Some desktop-first capabilities still need cloud equivalents and verification.
 
 ## Deployment
 
