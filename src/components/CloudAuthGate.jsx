@@ -113,7 +113,7 @@ export default function CloudAuthGate({ children }) {
     const canManage = ['Owner','Admin'].includes(user?.role);
     return <>
       <div className="lekhveda-cloud-toolbar" style={{position:'fixed',zIndex:10000,right:16,top:16,display:'flex',gap:8,alignItems:'center',background:'rgba(255,248,244,.84)',border:'1px solid #eadfda',borderRadius:999,padding:'7px 10px 7px 14px',boxShadow:'0 4px 20px #32131b18',fontSize:12,color:'#58313a'}}>
-        <span>{user?.name || user?.email} · {user?.role}</span>
+        <span>{user?.name || user?.email} · {user?.role === 'Admin' ? 'Business Admin' : user?.role}</span>
         {businesses.length > 0 && <select aria-label="Active business workspace" value={user?.tenantId || 'default'} disabled={businessBusy || user?.role !== 'Owner'} onChange={e=>selectBusiness(e.target.value)} style={{...field,width:'auto',maxWidth:190,padding:'8px 10px',fontSize:12}}>
           {businesses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
         </select>}
@@ -152,7 +152,7 @@ export default function CloudAuthGate({ children }) {
             </div>
             {teamUsers.map(member=><div key={member.id} style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'center',padding:'11px 13px',background:'#fff',border:'1px solid #eee3df',borderRadius:12}}>
               <div><div style={{fontSize:14,fontWeight:700}}>{member.name}</div><div style={{fontSize:12,color:'#806f70'}}>{member.email}</div></div>
-              <span style={{fontSize:11,fontWeight:700,color:'#6b3943',background:'#f4e9e7',borderRadius:999,padding:'6px 9px'}}>{member.role}</span>
+              <span style={{fontSize:11,fontWeight:700,color:'#6b3943',background:'#f4e9e7',borderRadius:999,padding:'6px 9px'}} >{member.role === 'Admin' ? 'Business Admin' : member.role}</span>
             </div>)}
             {!teamLoading && teamUsers.length===0 && <p style={{fontSize:13,color:'#806f70'}}>No additional users yet.</p>}
           </div>
@@ -162,13 +162,13 @@ export default function CloudAuthGate({ children }) {
             <input aria-label="Email address" placeholder="Email address" type="email" style={field} value={newMember.email} onChange={e=>setNewMember(v=>({...v,email:e.target.value}))} required/>
             <input aria-label="Temporary password" placeholder="Temporary password (10+ chars)" type="password" style={field} value={newMember.password} onChange={e=>setNewMember(v=>({...v,password:e.target.value}))} required minLength={10}/>
             <select aria-label="Role" style={field} value={newMember.role} onChange={e=>setNewMember(v=>({...v,role:e.target.value}))}>
-              {user?.role==='Owner' && <option value="Admin">Admin</option>}
+              {user?.role==='Owner' && <option value="Admin">Business Admin</option>}
               <option value="Staff">Staff</option><option value="Viewer">Viewer</option>
             </select>
             <button type="submit" disabled={teamLoading} style={{...primary,gridColumn:'1 / -1',opacity:teamLoading ? .7 : 1}}>{teamLoading?'Saving…':'Add member'}</button>
           </form>
           {teamError && <p role="alert" style={{color:'#a52d38',fontSize:13,marginTop:12}}>{teamError}</p>}
-          <p style={{fontSize:11,color:'#927f80',marginTop:18}}>Owner can add Admin, Staff and Viewer. Admin can add Staff and Viewer. Share the temporary password through a separate secure channel; never commit it to source control.</p>
+          <p style={{fontSize:11,color:'#927f80',marginTop:18}}>Owner can add Business Admin, Staff and Viewer. Business Admin can add Staff and Viewer. Share the temporary password through a separate secure channel; never commit it to source control.</p>
         </section>
       </div>}
       {businessError && !businessOpen && <div role="alert" style={{position:'fixed',zIndex:10003,top:76,right:18,maxWidth:320,background:'#fff1f0',border:'1px solid #f3c5c1',color:'#8b2630',padding:'10px 14px',borderRadius:12,fontSize:12,boxShadow:'0 8px 30px #32131b18'}}>{businessError}</div>}
