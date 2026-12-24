@@ -856,7 +856,7 @@ function App() {
   // program ("Invoices - Dice Codes"), not the long search-engine title.
   const pageEntry = NAV_EXTRAS[currentView] || menu.find(m => m.id === currentView);
   const pageLabel = pageEntry?.title || pageEntry?.label;
-  const windowName = String(brand?.businessName || '').trim() || 'Free GST Billing';
+  const windowName = String(brand?.businessName || '').trim() || 'Lekhveda';
   // v1.10.84 - and says so when an update is waiting (the taskbar shows it too).
   const updateNote = updateBannerVisible ? ` (update ${updateInfo.latest} available)` : '';
   useEffect(() => {
@@ -1074,10 +1074,10 @@ function App() {
         background: darkMode ? '#0f172a' : '#f0f2f5', color: darkMode ? '#e2e8f0' : '#0f172a',
       }}>
         <img src="/icons/icon-192.png" alt="" width={72} height={72} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-        <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 600 }}>Free GST Billing</h2>
+        <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 600 }}>Lekhveda</h2>
         <div className="server-down-waiting"><div className="server-down-spinner" /><span>Starting again…</span></div>
         {checkDetails}
-        <p style={{ position: 'absolute', bottom: 28, margin: 0, fontSize: '0.8rem', color: darkMode ? '#94a3b8' : '#64748b' }}>by DiceCodes</p>
+        <p style={{ position: 'absolute', bottom: 28, margin: 0, fontSize: '0.8rem', color: darkMode ? '#94a3b8' : '#64748b' }}>by Bharcode Labs</p>
       </div>
     );
   }
@@ -1086,13 +1086,13 @@ function App() {
     return (
       <div className="server-down-overlay">
         <div className="server-down-modal">
-          <FileText size={48} color="#3b82f6" />
-          <h2>Free GST Billing Software Needs a Quick Start <HelpButton title="Needs a Quick Start" doc="shortcuts#app-not-running" size={16} /></h2>
+          <span className="lekhveda-start-mark">L</span>
+          <h2>Lekhveda needs a quick start <HelpButton title="Needs a Quick Start" doc="shortcuts#app-not-running" size={16} /></h2>
           <p>
             Your data is <strong>100% safe</strong> on your computer — nothing is lost.
             The app just needs to be started once.
           </p>
-          {/* v1.10.69 - there was an "Open GST Billing" button here, linking to
+          {/* v1.10.69 - there was an "Open Lekhveda" button here, linking to
               freegstbill://start. Only the old Install FreeGSTBill.bat ever
               registered that protocol, and it stopped shipping in v1.10.44, so
               on every current install the button did nothing at all. There is
@@ -1103,8 +1103,8 @@ function App() {
           <div className="server-down-steps">
             <p className="server-down-hint">How to start it:</p>
             <ol>
-              <li>Double-click the <strong>Free GST Billing</strong> icon on your Desktop (the blue <strong>B</strong>)</li>
-              <li>Or search <strong>"Free GST Billing"</strong> in the Start Menu</li>
+              <li>Double-click the <strong>Lekhveda</strong> icon on your Desktop (the blue <strong>B</strong>)</li>
+              <li>Or search <strong>"Lekhveda"</strong> in the Start Menu</li>
             </ol>
             {/* v1.10.83 - an icon made by the browser ("Install as Desktop App",
                 removed in this version) opens this window but cannot start the
@@ -1171,12 +1171,12 @@ function App() {
           <div className={`sidebar-logo${ownBrand && brand.logo ? ' sidebar-logo-own' : ''}`}>
             {ownBrand && brand.logo ? <img src={brand.logo} alt="" />
               : ownBrand ? <span className="sidebar-logo-letter">{brand.businessName.trim().charAt(0).toUpperCase()}</span>
-                : <FileText size={22} />}
+                : <span className="lekhveda-mark">L</span>}
           </div>
           {/* "by DiceCodes" always stays, under their name too. */}
           <div className="sidebar-brand-text">
-            <h2 className={`sidebar-title${ownBrand ? ' sidebar-title-own' : ''}`} title={ownBrand ? `${brand.businessName} - Free GST Billing` : undefined}>{ownBrand ? brand.businessName : 'GST Billing'}</h2>
-            <p className="sidebar-subtitle">by DiceCodes</p>
+            <h2 className={`sidebar-title${ownBrand ? ' sidebar-title-own' : ''}`} title={ownBrand ? `${brand.businessName} - Free GST Billing` : undefined}>{ownBrand ? brand.businessName : 'Lekhveda'}</h2>
+            <p className="sidebar-subtitle">BY BHARCODE LABS</p>
           </div>
           {/* v1.10.87 (maintainer) - collapse the menu to icons, or open it
               again (it no longer pops open on hover). Ctrl+B does the same. */}
@@ -1191,7 +1191,7 @@ function App() {
             menu. v1.10.87 (maintainer) - on a PC it is in the top bar again,
             before Search; the menu keeps it on a phone (index.css). */}
         <div className="sidebar-free-row">
-          <span className="topbar-free" title="Lekhveda cloud workspace by Bharcode Labs.">Lekhveda</span>
+          <span className="topbar-free" title="Lekhveda business workspace">BUSINESS WORKSPACE</span>
         </div>
 
         <div className="profile-switcher" ref={profileMenuRef} style={{ position: 'relative' }}>
@@ -1337,7 +1337,7 @@ function App() {
         <div className="app-topbar" ref={barRef}>
           <div className="page-bar-title" ref={setBarTitleEl} />
           {/* v1.10.87 (maintainer) - the promise, just before Search. */}
-          <span className="topbar-free topbar-free-bar" title="Lekhveda cloud workspace by Bharcode Labs.">Lekhveda</span>
+          <span className="topbar-free topbar-free-bar" title="Lekhveda by Bharcode Labs">BHARCODE LABS</span>
           {searchBox}
           <LockButton />
           <div className="page-bar-actions" ref={setBarActionsEl} />
