@@ -1,4 +1,4 @@
-import { json, verifyPassword, issueSession, setSession, readStore, safeUser, loadBusinesses } from '../_lib/core.js';
+import { json, verifyPassword, issueSession, setSession, readStore, safeUser, loadBusinesses, hasActiveRental } from '../_lib/core.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') { res.setHeader('Allow','POST'); return json(res,405,{error:'Method not allowed'}); }
@@ -13,7 +13,7 @@ export default async function handler(req, res) {
       user = { id:'owner', email:ownerEmail, name:'Owner', role:'Owner', tenantId:'default', active:true };
     } else {
       const {value: businesses} = await loadBusinesses();
-      for (const business of businesses.filter(item => item.active !== false)) {
+      for (const business of businesses.filter(item => item.active !== false && hasActiveRental(item))) {
         const {value: users} = await readStore(`tenants/${business.id}/users.json`, []);
         const match = users.find(u => u.email === normalized && u.active !== false && verifyPassword(password, u.passwordHash));
         if (match) { user = match; break; }
