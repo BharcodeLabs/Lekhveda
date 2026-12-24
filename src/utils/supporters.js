@@ -17,7 +17,7 @@ export const SUPPORTERS_URL = 'https://raw.githubusercontent.com/IamRamgarhia/Fr
 // who paid: "Lekhveda support - Bharcode Labs". Kept to letters,
 // digits, spaces, "." and "-" (some UPI apps refuse anything else) and to 50
 // characters, which every app accepts.
-const NOTE_BASE = 'Lekhveda support';
+const NOTE_BASE = 'Free GST Billing support';
 export const upiNote = (businessName = '') => {
   const name = String(businessName || '').replace(/[^A-Za-z0-9 .-]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!name) return NOTE_BASE;
