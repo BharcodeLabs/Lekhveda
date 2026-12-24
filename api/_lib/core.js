@@ -135,6 +135,15 @@ export function collectionPath(session, collection) {
   if (!COLLECTIONS.has(collection)) return null;
   return `tenants/${session.tenantId}/records/${collection}.json`;
 }
+export async function loadBusinesses() {
+  const {value,sha} = await readStore('businesses.json', [{id:'default',name:'My Business',createdAt:null}]);
+  const rows = Array.isArray(value) ? value : [];
+  if (!rows.some(item => item?.id === 'default')) rows.unshift({id:'default',name:'My Business',createdAt:null});
+  return {value:rows,sha};
+}
+export async function saveBusinesses(businesses, sha) {
+  return writeStore('businesses.json', businesses, sha);
+}
 export async function loadUsers(tenantId) {
   return readStore(`tenants/${tenantId}/users.json`, []);
 }
