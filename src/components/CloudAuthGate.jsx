@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 
 const shell = { minHeight:'100vh', display:'grid', placeItems:'center', padding:24, background:'radial-gradient(circle at 10% 10%, #f3e6d9 0, #fffaf4 42%, #f8f5f1 100%)', color:'#29151a', fontFamily:'Inter, system-ui, sans-serif' };
-const card = { width:'min(100%, 420px)', background:'rgba(255,255,255,.88)', border:'1px solid rgba(91,31,42,.13)', borderRadius:24, padding:32, boxShadow:'0 24px 80px rgba(57,24,30,.12)' };
-const field = { width:'100%', boxSizing:'border-box', border:'1px solid #e4d9d4', borderRadius:12, padding:'13px 14px', fontSize:15, outlineColor:'#7b3442', background:'#fff' };
+const card = { width:'min(100%, 420px)', background:'rgba(255,255,255,.92)', border:'1px solid rgba(91,31,42,.13)', borderRadius:24, padding:32, boxShadow:'0 24px 80px rgba(57,24,30,.12)' };
+const field = { width:'100%', boxSizing:'border-box', border:'1px solid #e4d9d4', borderRadius:12, padding:'13px 14px', fontSize:14, outlineColor:'#7b3442', background:'#fff', color:'#29151a' };
+const primary = { border:0, borderRadius:11, padding:'11px 15px', background:'#5b1f2a', color:'#fff', fontWeight:700, cursor:'pointer' };
+const subtle = { border:'1px solid #eadfda', borderRadius:11, padding:'10px 13px', background:'#fff', color:'#5b1f2a', fontWeight:600, cursor:'pointer' };
 
 export default function CloudAuthGate({ children }) {
   const enabled = import.meta.env.PROD;
@@ -12,6 +14,11 @@ export default function CloudAuthGate({ children }) {
   const [error,setError] = useState('');
   const [busy,setBusy] = useState(false);
   const [user,setUser] = useState(null);
+  const [teamOpen,setTeamOpen] = useState(false);
+  const [teamUsers,setTeamUsers] = useState([]);
+  const [teamLoading,setTeamLoading] = useState(false);
+  const [teamError,setTeamError] = useState('');
+  const [newMember,setNewMember] = useState({name:'',email:'',password:'',role:'Staff'});
 
   useEffect(() => {
     if (!enabled) return;
@@ -26,8 +33,92 @@ export default function CloudAuthGate({ children }) {
     return () => { alive=false; };
   },[enabled]);
 
+  async function openTeam() {
+    setTeamOpen(true);
+    setTeamLoading(true);
+    setTeamError('');
+    try {
+      const response = await fetch('/api/users',{credentials:'same-origin',cache:'no-store'});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not load team members.');
+      setTeamUsers(data.users || []);
+    } catch(e) { setTeamError(e.message || 'Could not load team members.'); }
+    finally { setTeamLoading(false); }
+  }
+
+  async function addMember(event) {
+    event.preventDefault();
+    setTeamLoading(true);
+    setTeamError('');
+    try {
+      const response = await fetch('/api/users',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(newMember)});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not add this user.');
+      setTeamUsers(current => [...current,data.user]);
+      setNewMember({name:'',email:'',password:'',role:'Staff'});
+    } catch(e) { setTeamError(e.message || 'Could not add this user.'); }
+    finally { setTeamLoading(false); }
+  }
+
   if (!enabled || status === 'local') return children;
   if (status === 'checking') return <div style={shell}><div style={card}><div style={{fontSize:12,letterSpacing:2,color:'#8b5960',fontWeight:700}}>BHARCODE LABS</div><h1 style={{margin:'10px 0 4px',fontSize:30}}>Lekhveda</h1><p style={{color:'#806f70'}}>Securing your workspace…</p></div></div>;
-  if (status === 'authenticated') return <><div style={{position:'fixed',zIndex:10000,right:16,top:16,display:'flex',gap:10,alignItems:'center',background:'rgba(255,250,244,.94)',border:'1px solid #eadfda',borderRadius:999,padding:'7px 10px 7px 14px',boxShadow:'0 4px 20px #32131b18',fontSize:12,color:'#58313a'}}><span>{user?.name || user?.email} · {user?.role}</span><button onClick={async()=>{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});setUser(null);setStatus('login');}} style={{border:0,borderRadius:999,padding:'7px 11px',background:'#5b1f2a',color:'#fff',cursor:'pointer'}}>Sign out</button></div>{children}</>;
-  return <main style={shell}><section style={card}><div style={{fontSize:12,letterSpacing:2,color:'#8b5960',fontWeight:700}}>BHARCODE LABS</div><h1 style={{fontSize:32,margin:'10px 0 4px',letterSpacing:-1}}>Lekhveda</h1><p style={{margin:'0 0 26px',color:'#806f70'}}>Sign in to your business workspace.</p><form onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email,password})});const data=await r.json();if(!r.ok)throw new Error(data.error || 'Sign in failed.');setUser(data.user);setStatus('authenticated');}catch(err){setError(err.message || 'Unable to sign in.');}finally{setBusy(false);}}}><label style={{display:'block',fontSize:13,fontWeight:600,marginBottom:7}}>Email address</label><input style={{...field,marginBottom:16}} type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required/><label style={{display:'block',fontSize:13,fontWeight:600,marginBottom:7}}>Password</label><input style={{...field,marginBottom:18}} type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/><button disabled={busy} style={{width:'100%',border:0,borderRadius:12,padding:14,background:'#5b1f2a',color:'#fff',fontSize:15,fontWeight:700,cursor:busy?'wait':'pointer',opacity:busy ? .7 : 1}}>{busy?'Signing in…':'Sign in securely'}</button></form>{error && <p role="alert" style={{color:'#a52d38',fontSize:13,marginTop:14}}>{error}</p>}{status==='unavailable' && <p style={{fontSize:12,color:'#806f70'}}>Cloud service unavailable. Refresh the page when your connection is restored.</p>}<div style={{borderTop:'1px solid #eee3df',marginTop:24,paddingTop:16,fontSize:11,color:'#927f80',lineHeight:1.6}}>Your session is protected by a secure, HTTP-only cookie. Contact Bharcode Labs if your workspace administrator has not configured cloud access.</div></section></main>;
+
+  if (status === 'authenticated') {
+    const canManage = ['Owner','Admin'].includes(user?.role);
+    return <>
+      <div style={{position:'fixed',zIndex:10000,right:16,top:16,display:'flex',gap:8,alignItems:'center',background:'rgba(255,250,244,.96)',border:'1px solid #eadfda',borderRadius:999,padding:'7px 10px 7px 14px',boxShadow:'0 4px 20px #32131b18',fontSize:12,color:'#58313a'}}>
+        <span>{user?.name || user?.email} · {user?.role}</span>
+        {canManage && <button onClick={openTeam} style={subtle}>Team</button>}
+        <button onClick={async()=>{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});setUser(null);setStatus('login');}} style={primary}>Sign out</button>
+      </div>
+      {teamOpen && canManage && <div role="dialog" aria-modal="true" aria-label="Manage team" style={{position:'fixed',inset:0,zIndex:10001,background:'#21131788',display:'grid',placeItems:'center',padding:16}}>
+        <section style={{width:'min(100%,680px)',maxHeight:'90vh',overflowY:'auto',background:'#fffaf6',borderRadius:22,padding:24,boxShadow:'0 24px 90px #1d0e1466',color:'#29151a'}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12}}>
+            <div><div style={{fontSize:11,letterSpacing:2,color:'#8b5960',fontWeight:700}}>WORKSPACE ACCESS</div><h2 style={{margin:'5px 0 0',fontSize:24}}>Manage team</h2></div>
+            <button onClick={()=>setTeamOpen(false)} style={subtle}>Close</button>
+          </div>
+          <p style={{fontSize:13,color:'#806f70'}}>Add team members and assign access levels. Permissions are checked by the server.</p>
+          <h3 style={{fontSize:15,margin:'22px 0 10px'}}>Current members</h3>
+          {teamLoading && <p style={{fontSize:13,color:'#806f70'}}>Loading…</p>}
+          <div style={{display:'grid',gap:8}}>
+            {teamUsers.map(member=><div key={member.id} style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'center',padding:'11px 13px',background:'#fff',border:'1px solid #eee3df',borderRadius:12}}>
+              <div><div style={{fontSize:14,fontWeight:700}}>{member.name}</div><div style={{fontSize:12,color:'#806f70'}}>{member.email}</div></div>
+              <span style={{fontSize:11,fontWeight:700,color:'#6b3943',background:'#f4e9e7',borderRadius:999,padding:'6px 9px'}}>{member.role}</span>
+            </div>)}
+            {!teamLoading && teamUsers.length===0 && <p style={{fontSize:13,color:'#806f70'}}>No additional users yet.</p>}
+          </div>
+          <h3 style={{fontSize:15,margin:'24px 0 10px'}}>Add a team member</h3>
+          <form onSubmit={addMember} style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(210px,1fr))',gap:10}}>
+            <input aria-label="Full name" placeholder="Full name" style={field} value={newMember.name} onChange={e=>setNewMember(v=>({...v,name:e.target.value}))} required minLength={2}/>
+            <input aria-label="Email address" placeholder="Email address" type="email" style={field} value={newMember.email} onChange={e=>setNewMember(v=>({...v,email:e.target.value}))} required/>
+            <input aria-label="Temporary password" placeholder="Temporary password (10+ chars)" type="password" style={field} value={newMember.password} onChange={e=>setNewMember(v=>({...v,password:e.target.value}))} required minLength={10}/>
+            <select aria-label="Role" style={field} value={newMember.role} onChange={e=>setNewMember(v=>({...v,role:e.target.value}))}>
+              {user?.role==='Owner' && <option value="Admin">Admin</option>}
+              <option value="Staff">Staff</option><option value="Viewer">Viewer</option>
+            </select>
+            <button type="submit" disabled={teamLoading} style={{...primary,gridColumn:'1 / -1',opacity:teamLoading?.7:1}}>{teamLoading?'Saving…':'Add member'}</button>
+          </form>
+          {teamError && <p role="alert" style={{color:'#a52d38',fontSize:13,marginTop:12}}>{teamError}</p>}
+          <p style={{fontSize:11,color:'#927f80',marginTop:18}}>Owner can add Admin, Staff and Viewer. Admin can add Staff and Viewer. Share the temporary password securely and ask the member to change it after sign-in.</p>
+        </section>
+      </div>}
+      {children}
+    </>;
+  }
+
+  return <main style={shell}><section style={card}>
+    <div style={{fontSize:12,letterSpacing:2,color:'#8b5960',fontWeight:700}}>BHARCODE LABS</div>
+    <h1 style={{fontSize:32,margin:'10px 0 4px',letterSpacing:-1}}>Lekhveda</h1>
+    <p style={{margin:'0 0 26px',color:'#806f70'}}>Sign in to your business workspace.</p>
+    <form onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email,password})});const data=await r.json();if(!r.ok)throw new Error(data.error || 'Sign in failed.');setUser(data.user);setStatus('authenticated');}catch(err){setError(err.message || 'Unable to sign in.');}finally{setBusy(false);}}}>
+      <label style={{display:'block',fontSize:13,fontWeight:600,marginBottom:7}}>Email address</label>
+      <input style={{...field,marginBottom:16}} type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required/>
+      <label style={{display:'block',fontSize:13,fontWeight:600,marginBottom:7}}>Password</label>
+      <input style={{...field,marginBottom:18}} type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/>
+      <button disabled={busy} style={{...primary,width:'100%',padding:14,fontSize:15,cursor:busy?'wait':'pointer',opacity:busy ? .7 : 1}}>{busy?'Signing in…':'Sign in securely'}</button>
+    </form>
+    {error && <p role="alert" style={{color:'#a52d38',fontSize:13,marginTop:14}}>{error}</p>}
+    {status==='unavailable' && <p style={{fontSize:12,color:'#806f70'}}>Cloud service unavailable. Refresh the page when your connection is restored.</p>}
+    <div style={{borderTop:'1px solid #eee3df',marginTop:24,paddingTop:16,fontSize:11,color:'#927f80',lineHeight:1.6}}>Your session is protected by a secure, HTTP-only cookie. Contact Bharcode Labs if your workspace administrator has not configured cloud access.</div>
+  </section></main>;
 }
