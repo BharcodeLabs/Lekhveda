@@ -265,9 +265,9 @@ function UpdateRow({ act, status }) {
         <div className="update-available-box">
           <p><strong>New version v{info.latest} is available!</strong></p>
           {info.updateHint && (
-            <p>{info.updateHint}{info.downloadUrl
+            <p>{info.updateHint}{(info.downloadUrl?.startsWith('https://github.com/BharcodeLabs/Lekhveda/releases/download/') ? info.downloadUrl : '')
               ? <> <a href={info.downloadUrl} target="_blank" rel="noopener noreferrer">Download the new Mac app</a></>
-              : info.releaseUrl && <> <a href={info.releaseUrl} target="_blank" rel="noopener noreferrer">Open the release page</a></>}</p>
+              : info.releaseUrl?.startsWith('https://github.com/BharcodeLabs/Lekhveda/releases') && <> <a href={info.releaseUrl} target="_blank" rel="noopener noreferrer">Open the release page</a></>}</p>
           )}
         </div>
       )}
