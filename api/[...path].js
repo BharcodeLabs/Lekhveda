@@ -22,6 +22,69 @@ export default async function handler(req,res) {
   const session = requireSession(req,res);
   if (!session) return;
 
+  // Cloud backup export/import replaces the desktop server's local-folder
+  // backup routes. Imports are owner/admin-only and merge by stable record id.
+  const importMap = {
+    bills:'bills', clients:'clients', termsTemplates:'templates', products:'products',
+    expenses:'expenses', recurring:'recurring', receipts:'receipts', profiles:'profiles',
+    purchases:'purchases', productions:'productions', purchaseOrders:'purchase-orders',
+    debitNotes:'debit-notes', suppliers:'suppliers', stockAdjustments:'stock-adjustments',
+    cashBook:'cash-book', bankStatements:'bank-statements', transfers:'transfers',
+    staff:'staff', attendance:'attendance', jobWork:'job-work', clientMaterial:'client-material'
+  };
+  if (collection === 'export' && req.method === 'GET') {
+    try {
+      const keys = Object.entries(importMap);
+      const values = await Promise.all(keys.map(([,dir]) =>
+        readStore(`tenants/${session.tenantId}/records/${dir}.json`,[])));
+      const data = Object.fromEntries(keys.map(([key],i)=>[key,Array.isArray(values[i].value)?values[i].value:[]]));
+      const profile = await readStore(`tenants/${session.tenantId}/records/profile.json`,DEFAULT_PROFILE);
+      const meta = await readStore(`tenants/${session.tenantId}/records/meta.json`,{});
+      return json(res,200,{...data,profile:profile.value,meta:meta.value,pictures:{},exportedAt:new Date().toISOString()});
+    } catch(e) { return json(res,e.status || 502,{error:e.message || 'Cloud export failed.'}); }
+  }
+  if (collection === 'import' && req.method === 'POST') {
+    if (!['Owner','Admin'].includes(session.role)) return json(res,403,{error:'Only Owner or Admin can import workspace data.'});
+    const data = req.body;
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return json(res,400,{error:'A backup object is required.'});
+    if (JSON.stringify(data).length > 700000) return json(res,413,{error:'This backup exceeds the cloud import limit of 700 KB.'});
+    const overwrite = req.query.overwrite === '1' || req.query.overwrite === 'true';
+    const counts = {};
+    try {
+      for (const [key,dir] of Object.entries(importMap)) {
+        if (!Array.isArray(data[key])) continue;
+        const path = `tenants/${session.tenantId}/records/${dir}.json`;
+        const {value,sha} = await readStore(path,[]);
+        const current = Array.isArray(value) ? value : [];
+        const next = [...current];
+        let added = 0, skipped = 0;
+        for (const item of data[key]) {
+          if (!item || typeof item !== 'object' || Array.isArray(item) || !item.id) { skipped++; continue; }
+          const index = next.findIndex(row=>String(row.id)===String(item.id));
+          if (index >= 0) {
+            if (overwrite) { next[index] = item; added++; } else skipped++;
+          } else { next.push(item); added++; }
+        }
+        if (added) {
+          if (JSON.stringify(next).length > 700000) return json(res,413,{error:`Imported ${key} collection exceeds the 700 KB cloud storage limit.`});
+          await writeStore(path,next,sha);
+        }
+        counts[key] = {imported:added,skipped};
+      }
+      if (data.profile && typeof data.profile === 'object' && !Array.isArray(data.profile)) {
+        const path = `tenants/${session.tenantId}/records/profile.json`;
+        const {sha} = await readStore(path,DEFAULT_PROFILE);
+        if (overwrite || !sha) await writeStore(path,data.profile,sha);
+      }
+      if (data.meta && typeof data.meta === 'object' && !Array.isArray(data.meta)) {
+        const path = `tenants/${session.tenantId}/records/meta.json`;
+        const {sha} = await readStore(path,{});
+        if (overwrite || !sha) await writeStore(path,data.meta,sha);
+      }
+      return json(res,200,{success:true,counts,picturesImported:0,note:'Image attachments are not included in cloud backups yet.'});
+    } catch(e) { return json(res,e.status || 502,{error:e.message || 'Cloud import failed.',counts}); }
+  }
+
   if (collection === 'meta' && parts[1]) {
     const key = String(parts[1]);
     if (['applock','stafflogins'].includes(key.toLowerCase())) return json(res,403,{error:'This key is reserved for authentication.'});
