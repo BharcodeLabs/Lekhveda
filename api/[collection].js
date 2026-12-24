@@ -1,4 +1,4 @@
-import { json, requireSession, readStore, writeStore, canWrite, appendHistory } from './_lib/core.js';
+import { json, requireSession, readStore, writeStore, canWrite, appendHistory, loadBusinessScope, belongsToBusiness, stampBusinessRecord } from './_lib/core.js';
 import crypto from 'node:crypto';
 
 const MAP = new Set([
@@ -29,6 +29,8 @@ export default async function handler(req,res) {
   if (!collection) return json(res,404,{error:'API route not found.'});
   const session = requireSession(req,res);
   if (!session) return;
+  const businessScope = session.role === 'Admin' ? await loadBusinessScope(session) : null;
+  const visibleRows = rows => session.role === 'Admin' ? rows.filter(row => belongsToBusiness(row,session,businessScope)) : rows;
 
   const datedCollections = new Set(['bills','expenses','receipts','purchases','debit-notes','cash-book','stock-adjustments','transfers','job-work','client-material']);
   const recordDate = (kind,record) => {
@@ -81,7 +83,8 @@ export default async function handler(req,res) {
       const data = Object.fromEntries(keys.map(([key],i)=>{
         const rows=Array.isArray(values[i].value)?values[i].value:[];
         // PIN hashes are never returned in API responses or exported backups.
-        return [key,key==='profiles'?rows.map(item=>{if(!item||typeof item!=='object'||Array.isArray(item))return item;const {hideLock,_hideTries,...profile}=item;return profile;}):rows];
+        const scopedRows = session.role === 'Admin' && key === 'profiles' ? [] : visibleRows(rows);
+        return [key,key==='profiles'?scopedRows.map(item=>{if(!item||typeof item!=='object'||Array.isArray(item))return item;const {hideLock,_hideTries,...profile}=item;return profile;}):scopedRows];
       }));
       const profile = await readStore(`tenants/${session.tenantId}/records/profile.json`,DEFAULT_PROFILE);
       const meta = await readStore(`tenants/${session.tenantId}/records/meta.json`,{});
@@ -99,18 +102,23 @@ export default async function handler(req,res) {
     try {
       for (const [key,dir] of Object.entries(importMap)) {
         if (!Array.isArray(data[key])) continue;
+        if (session.role === 'Admin' && key === 'profiles') { counts[key] = {imported:0,skipped:data[key].length}; continue; }
         const path = `tenants/${session.tenantId}/records/${dir}.json`;
         const {value,sha} = await readStore(path,[]);
         const current = Array.isArray(value) ? value : [];
-        const incoming = key==='profiles'
+        let incoming = key==='profiles'
           ? data[key].map(item=>{if(!item||typeof item!=='object'||Array.isArray(item))return item;const {hideLock,_hideTries,...profile}=item;return profile;})
           : data[key];
+        if (session.role === 'Admin') {
+          incoming = incoming.map(item => stampBusinessRecord(item,session,businessScope,{allowUnassigned:false})).filter(Boolean);
+        }
         const next = [...current];
         let added = 0, skipped = 0;
         for (const item of incoming) {
           if (!item || typeof item !== 'object' || Array.isArray(item) || !item.id) { skipped++; continue; }
           const index = next.findIndex(row=>String(row.id)===String(item.id));
           if (index >= 0) {
+            if (session.role === 'Admin' && !belongsToBusiness(next[index],session,businessScope)) { skipped++; continue; }
             if (overwrite) { next[index] = item; added++; } else skipped++;
           } else { next.push(item); added++; }
         }
@@ -282,7 +290,7 @@ export default async function handler(req,res) {
       if (collection === 'profiles' && session.role === 'Admin') return json(res,200,[]);
       return json(res,200,collection==='profiles'
         ? rows.map(item=>{if(!item||typeof item!=='object'||Array.isArray(item))return item;const {hideLock,_hideTries,...profile}=item;return profile;})
-        : rows);
+        : visibleRows(rows));
     }
     if (collection === 'trash' && req.method === 'POST' && id && parts[2] === 'restore') {
       if (!canWrite(session,'bills')) return json(res,403,{error:'Your role cannot restore invoices.'});
@@ -308,8 +316,9 @@ export default async function handler(req,res) {
     if (req.method === 'POST' && !id) {
       if (collection === 'profiles' && session.role === 'Admin') return json(res,403,{error:'Business Admins can manage their assigned business but cannot create additional businesses.'});
       if (!canWrite(session,collection)) return json(res,403,{error:'Your role cannot create or edit this record type.'});
-      const record = req.body;
+      let record = req.body;
       if (!record || typeof record !== 'object' || Array.isArray(record)) return json(res,400,{error:'A record object is required.'});
+      if (session.role === 'Admin') { try { record = stampBusinessRecord(record,session,businessScope); } catch(error) { return json(res,error.status || 403,{error:error.message}); } }
       if (collection === 'bills' && !record.id) return json(res,400,{error:'Bill must have an id.'});
       if (!record.id) record.id = `${collection.slice(0,3)}_${crypto.randomUUID()}`;
       const overwrite = req.query.overwrite === '1' || req.query.overwrite === 'true';
@@ -342,6 +351,7 @@ export default async function handler(req,res) {
         const records = Array.isArray(value)?value:[];
         const existing = records.find(item=>String(item.id)===id);
         if (!existing) return json(res,200,{success:true});
+        if (session.role === 'Admin' && !belongsToBusiness(existing,session,businessScope)) return json(res,403,{error:'This record is outside your assigned business.'});
         if (await isPeriodLocked(collection,existing)) return json(res,423,{error:'This record is dated within the closed accounting period.',code:'period-locked'});
         if (collection==='bills') {
           const trashPath=`tenants/${session.tenantId}/records/trash.json`;
