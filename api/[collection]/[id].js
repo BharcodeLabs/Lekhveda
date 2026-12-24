@@ -1,4 +1,4 @@
-import { json, requireSession, readStore, writeStore, canWrite } from '../_lib/core.js';
+import { json, requireSession, readStore, writeStore, canWrite, loadBusinessScope, belongsToBusiness } from '../_lib/core.js';
 
 const COLLECTIONS = new Set([
   'bills','clients','products','expenses','receipts','purchases','suppliers',
@@ -10,6 +10,7 @@ const COLLECTIONS = new Set([
 export default async function handler(req,res) {
   const session = requireSession(req,res);
   if (!session) return;
+  const businessScope = session.role === 'Admin' ? await loadBusinessScope(session) : null;
   const collection = String(req.query?.collection || '');
   const id = String(req.query?.id || '');
   if (!collection || !id) return json(res,404,{error:'API route not found.'});
@@ -91,6 +92,7 @@ export default async function handler(req,res) {
         const records=Array.isArray(value)?value:[];
         const existing=records.find(item=>String(item.id)===id);
         if(!existing) return json(res,200,{success:true});
+        if(session.role==='Admin' && !belongsToBusiness(existing,session,businessScope)) return json(res,403,{error:'This record is outside your assigned business.'});
         const {value:meta}=await readStore(`tenants/${session.tenantId}/records/meta.json`,{});
         const upTo=String(meta?.periodLock?.upTo||'');
         const date=collection==='bills'?String(existing.invoiceDate||''):String(existing.date||'');
