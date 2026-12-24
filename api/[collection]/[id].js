@@ -1,4 +1,4 @@
-import { json, requireSession, readStore, writeStore, canWrite, loadBusinessScope, belongsToBusiness } from '../_lib/core.js';
+import { json, requireActiveSession, readStore, writeStore, canWrite, loadBusinessScope, belongsToBusiness } from '../_lib/core.js';
 
 const COLLECTIONS = new Set([
   'bills','clients','products','expenses','receipts','purchases','suppliers',
@@ -8,7 +8,7 @@ const COLLECTIONS = new Set([
 ]);
 
 export default async function handler(req,res) {
-  const session = requireSession(req,res);
+  const session = await requireActiveSession(req,res);
   if (!session) return;
   const businessScope = session.role === 'Admin' ? await loadBusinessScope(session) : null;
   const collection = String(req.query?.collection || '');
