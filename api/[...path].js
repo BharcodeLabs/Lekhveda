@@ -228,57 +228,80 @@ export default async function handler(req,res) {
   if (!MAP.has(collection)) return json(res,501,{error:`The ${collection} endpoint is not yet migrated to cloud storage.`});
   const path = `tenants/${session.tenantId}/records/${collection}.json`;
   try {
-    const {value,sha} = await readStore(path,[]);
-    const records = Array.isArray(value) ? value : [];
+    if (req.method === 'GET' && !id) {
+      const {value} = await readStore(path,[]);
+      return json(res,200,Array.isArray(value)?value:[]);
+    }
     if (collection === 'trash' && req.method === 'POST' && id && parts[2] === 'restore') {
       if (!canWrite(session,'bills')) return json(res,403,{error:'Your role cannot restore invoices.'});
-      const trashed = records.find(item=>String(item.id)===id);
-      if (!trashed) return json(res,404,{error:'Trashed invoice not found.'});
-      if (await isPeriodLocked('bills',trashed)) return json(res,423,{error:'This invoice is dated within the closed accounting period.',code:'period-locked'});
-      const billsPath = `tenants/${session.tenantId}/records/bills.json`;
-      const {value:billsValue,sha:billsSha} = await readStore(billsPath,[]);
-      const bills = Array.isArray(billsValue) ? billsValue : [];
-      if (bills.some(item=>String(item.id)===id)) return json(res,409,{error:'This invoice is already in the active list.'});
-      await writeStore(billsPath,[...bills,trashed],billsSha);
-      await writeStore(path,records.filter(item=>String(item.id)!==id),sha);
-      return json(res,200,{success:true});
+      for (let attempt=0; attempt<4; attempt++) {
+        const {value:trashValue,sha:trashSha} = await readStore(path,[]);
+        const trash = Array.isArray(trashValue)?trashValue:[];
+        const trashed = trash.find(item=>String(item.id)===id);
+        if (!trashed) return json(res,404,{error:'Trashed invoice not found.'});
+        if (await isPeriodLocked('bills',trashed)) return json(res,423,{error:'This invoice is dated within the closed accounting period.',code:'period-locked'});
+        const billsPath = `tenants/${session.tenantId}/records/bills.json`;
+        const {value:billsValue,sha:billsSha} = await readStore(billsPath,[]);
+        const bills = Array.isArray(billsValue)?billsValue:[];
+        if (bills.some(item=>String(item.id)===id)) return json(res,409,{error:'This invoice is already in the active list.'});
+        try {
+          await writeStore(billsPath,[...bills,trashed],billsSha);
+          await writeStore(path,trash.filter(item=>String(item.id)!==id),trashSha);
+          return json(res,200,{success:true});
+        } catch(error) {
+          if (error.status!==409 || attempt===3) throw error;
+        }
+      }
     }
-    if (req.method === 'GET' && !id) return json(res,200,records);
     if (req.method === 'POST' && !id) {
       if (!canWrite(session,collection)) return json(res,403,{error:'Your role cannot create or edit this record type.'});
       const record = req.body;
       if (!record || typeof record !== 'object' || Array.isArray(record)) return json(res,400,{error:'A record object is required.'});
       if (collection === 'bills' && !record.id) return json(res,400,{error:'Bill must have an id.'});
-      const previous = records.find(item=>String(item.id)===String(record.id));
-      if (await isPeriodLocked(collection,previous) || await isPeriodLocked(collection,record)) {
-        return json(res,423,{error:'This record is dated within the closed accounting period.',code:'period-locked'});
-      }
       if (!record.id) record.id = `${collection.slice(0,3)}_${crypto.randomUUID()}`;
-      const index = records.findIndex(item=>String(item.id)===String(record.id));
       const overwrite = req.query.overwrite === '1' || req.query.overwrite === 'true';
-      if (index >= 0 && collection === 'bills' && !overwrite) return json(res,409,{error:'A bill with this invoice number already exists',invoiceNumber:record.id});
       if (JSON.stringify(record).length > 700000) return json(res,413,{error:'Record exceeds the cloud storage limit.'});
-      const next = [...records];
-      if (index >= 0) next[index] = record; else next.push(record);
-      if (JSON.stringify(next).length > 700000) return json(res,413,{error:'Collection exceeds the 700 KB cloud storage limit.'});
-      await writeStore(path,next,sha);
-      return json(res,200,collection === 'bills' ? {success:true} : {success:true,id:record.id,record,entry:record});
+      for (let attempt=0; attempt<4; attempt++) {
+        const {value,sha} = await readStore(path,[]);
+        const records = Array.isArray(value)?value:[];
+        const previous = records.find(item=>String(item.id)===String(record.id));
+        if (await isPeriodLocked(collection,previous) || await isPeriodLocked(collection,record)) {
+          return json(res,423,{error:'This record is dated within the closed accounting period.',code:'period-locked'});
+        }
+        const index = records.findIndex(item=>String(item.id)===String(record.id));
+        if (index>=0 && collection==='bills' && !overwrite) return json(res,409,{error:'A bill with this invoice number already exists',invoiceNumber:record.id});
+        const next=[...records];
+        if(index>=0) next[index]=record; else next.push(record);
+        if(JSON.stringify(next).length>700000) return json(res,413,{error:'Collection exceeds the 700 KB cloud storage limit.'});
+        try {
+          await writeStore(path,next,sha);
+          return json(res,200,collection==='bills'?{success:true}:{success:true,id:record.id,record,entry:record});
+        } catch(error) {
+          if(error.status!==409 || attempt===3) throw error;
+        }
+      }
     }
     if (req.method === 'DELETE' && id) {
       if (!canWrite(session,collection)) return json(res,403,{error:'Your role cannot delete this record type.'});
-      const existing = records.find(item=>String(item.id)===id);
-      if (!existing) return json(res,200,{success:true});
-      if (await isPeriodLocked(collection,existing)) return json(res,423,{error:'This record is dated within the closed accounting period.',code:'period-locked'});
-      if (collection === 'bills') {
-        const trashPath = `tenants/${session.tenantId}/records/trash.json`;
-        const {value:trashValue,sha:trashSha} = await readStore(trashPath,[]);
-        const trash = Array.isArray(trashValue) ? trashValue : [];
-        if (!trash.some(item=>String(item.id)===id)) {
-          await writeStore(trashPath,[...trash,{...existing,_trashedAt:new Date().toISOString()}],trashSha);
+      for (let attempt=0; attempt<4; attempt++) {
+        const {value,sha} = await readStore(path,[]);
+        const records = Array.isArray(value)?value:[];
+        const existing = records.find(item=>String(item.id)===id);
+        if (!existing) return json(res,200,{success:true});
+        if (await isPeriodLocked(collection,existing)) return json(res,423,{error:'This record is dated within the closed accounting period.',code:'period-locked'});
+        if (collection==='bills') {
+          const trashPath=`tenants/${session.tenantId}/records/trash.json`;
+          const {value:trashValue,sha:trashSha}=await readStore(trashPath,[]);
+          const trash=Array.isArray(trashValue)?trashValue:[];
+          if(!trash.some(item=>String(item.id)===id)) await writeStore(trashPath,[...trash,{...existing,_trashedAt:new Date().toISOString()}],trashSha);
+        }
+        try {
+          await writeStore(path,records.filter(item=>String(item.id)!==id),sha);
+          return json(res,200,{success:true});
+        } catch(error) {
+          if(error.status!==409 || attempt===3) throw error;
         }
       }
-      await writeStore(path,records.filter(item=>String(item.id)!==id),sha);
-      return json(res,200,{success:true});
     }
     res.setHeader('Allow','GET, POST, DELETE');
     return json(res,405,{error:'Method not allowed'});
