@@ -1,4 +1,4 @@
-import { json, requireSession, readStore, writeStore, canWrite } from '../../../_lib/core.js';
+import { json, requireSession, readStore, writeStore, canWrite } from '../../_lib/core.js';
 
 export default async function handler(req,res) {
   const session=requireSession(req,res); if(!session) return;
