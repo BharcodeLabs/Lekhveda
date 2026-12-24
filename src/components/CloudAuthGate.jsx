@@ -25,6 +25,9 @@ export default function CloudAuthGate({ children }) {
   const [removingBusiness,setRemovingBusiness] = useState('');
   const [removingUser,setRemovingUser] = useState('');
   const [newBusinessName,setNewBusinessName] = useState('');
+  const [newBusinessPlan,setNewBusinessPlan] = useState('Standard');
+  const [newBusinessAmount,setNewBusinessAmount] = useState('499');
+  const [newBusinessDays,setNewBusinessDays] = useState('30');
   const [businessError,setBusinessError] = useState('');
   const [businessBusy,setBusinessBusy] = useState(false);
 
@@ -55,12 +58,15 @@ export default function CloudAuthGate({ children }) {
     setBusinessBusy(true);
     setBusinessError('');
     try {
-      const response = await fetch('/api/businesses',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({action:'create',name:newBusinessName})});
+      const response = await fetch('/api/businesses',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({action:'create',name:newBusinessName,planName:newBusinessPlan,amountInr:Number(newBusinessAmount),durationDays:Number(newBusinessDays)})});
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not create business.');
       const next = [...businesses,data.business];
       setBusinesses(next);
       setNewBusinessName('');
+      setNewBusinessPlan('Standard');
+      setNewBusinessAmount('499');
+      setNewBusinessDays('30');
       setBusinessOpen(false);
       await selectBusiness(data.business.id);
     } catch(error) {
@@ -111,6 +117,41 @@ export default function CloudAuthGate({ children }) {
       setTeamError(error.message || 'Could not remove this member.');
     } finally {
       setRemovingUser('');
+    }
+  }
+
+  async function verifyRentalPayment(business) {
+    if (user?.role !== 'Owner' || !business?.rental || businessBusy) return;
+    const reference = window.prompt(`Confirm you have independently verified payment of ₹${business.rental.amountInr} for ${business.name}. Enter the UPI UTR / bank reference:`);
+    if (!reference || reference.trim().length < 3) return;
+    setBusinessBusy(true);
+    setBusinessError('');
+    try {
+      const response = await fetch('/api/businesses',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({action:'verify-payment',businessId:business.id,paymentReference:reference.trim()})});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not activate the rental.');
+      setBusinesses(current=>current.map(item=>item.id===business.id?data.business:item));
+    } catch(error) {
+      setBusinessError(error.message || 'Could not verify this payment.');
+    } finally {
+      setBusinessBusy(false);
+    }
+  }
+
+  async function suspendRental(business) {
+    if (user?.role !== 'Owner' || !business?.rental || businessBusy) return;
+    if (!window.confirm(`Suspend ${business.name}? Its customer accounts will lose access immediately.`)) return;
+    setBusinessBusy(true);
+    setBusinessError('');
+    try {
+      const response = await fetch('/api/businesses',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({action:'suspend',businessId:business.id})});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not suspend this rental.');
+      setBusinesses(current=>current.map(item=>item.id===business.id?data.business:item));
+    } catch(error) {
+      setBusinessError(error.message || 'Could not suspend this rental.');
+    } finally {
+      setBusinessBusy(false);
     }
   }
 
@@ -165,9 +206,14 @@ export default function CloudAuthGate({ children }) {
         <section style={{width:'min(100%,480px)',background:'rgba(255,248,244,.94)',border:'1px solid rgba(255,255,255,.7)',borderRadius:24,padding:26,boxShadow:'0 24px 90px #1d0e1466',backdropFilter:'blur(28px)',color:'#29151a'}}>
           <div style={{fontSize:10,letterSpacing:2,color:'#8b5960',fontWeight:800}}>OWNER CONTROL</div>
           <h2 style={{margin:'6px 0 8px',font:'600 25px Georgia,serif'}}>Create a business</h2>
-          <p style={{fontSize:13,color:'#806f70',marginBottom:18}}>Create an isolated workspace, then add its Business Admin from Team.</p>
+          <p style={{fontSize:13,color:'#806f70',marginBottom:18}}>Create an isolated customer tenant and assign its rental. Access stays locked for customer accounts until you verify the manual payment.</p>
           <form onSubmit={createBusiness} style={{display:'grid',gap:12}}>
             <input aria-label="Business name" placeholder="Business name" style={field} value={newBusinessName} onChange={e=>setNewBusinessName(e.target.value)} minLength={2} maxLength={100} required/>
+            <input aria-label="Rental plan name" placeholder="Plan name (e.g. Standard)" style={field} value={newBusinessPlan} onChange={e=>setNewBusinessPlan(e.target.value)} maxLength={60} required/>
+            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
+              <label style={{fontSize:12,color:'#806f70'}}>Rental amount (₹)<input aria-label="Rental amount in rupees" type="number" min="1" max="1000000" step="1" style={{...field,marginTop:5}} value={newBusinessAmount} onChange={e=>setNewBusinessAmount(e.target.value)} required/></label>
+              <label style={{fontSize:12,color:'#806f70'}}>Duration (days)<input aria-label="Rental duration in days" type="number" min="1" max="366" step="1" style={{...field,marginTop:5}} value={newBusinessDays} onChange={e=>setNewBusinessDays(e.target.value)} required/></label>
+            </div>
             {businessError && <p role="alert" style={{color:'#a52d38',fontSize:13}}>{businessError}</p>}
             <div style={{display:'flex',justifyContent:'flex-end',gap:8}}>
               <button type="button" style={subtle} onClick={()=>setBusinessOpen(false)}>Cancel</button>
@@ -185,8 +231,11 @@ export default function CloudAuthGate({ children }) {
           <p style={{fontSize:13,color:'#806f70'}}>Remove an unused workspace to archive it. Its stored invoices and records are retained. The active workspace and the default workspace cannot be removed.</p>
           <div style={{display:'grid',gap:9,marginTop:16}}>
             {businesses.map(item=><div key={item.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,padding:'12px 14px',background:'#fff',border:'1px solid #eee3df',borderRadius:13}}>
-              <div style={{minWidth:0}}><div style={{fontSize:14,fontWeight:700}}>{item.name} {item.id === user?.tenantId && <span style={{fontSize:10,color:'#7b3044'}}>· ACTIVE</span>}</div><div style={{fontSize:11,color:'#806f70'}}>{item.id === 'default' ? 'Default workspace' : item.active === false ? 'Archived workspace' : 'Business workspace'}</div></div>
-              {item.active === false ? <span style={{fontSize:11,color:'#806f70'}}>Archived</span> : item.id === 'default' || item.id === user?.tenantId ? <span style={{fontSize:11,color:'#806f70'}}>Protected</span> : <button type="button" onClick={()=>removeBusiness(item)} disabled={!!removingBusiness} style={{...subtle,color:'#9b2635',borderColor:'#edcbd0',opacity:removingBusiness===item.id ? 0.7 : 1}}>{removingBusiness===item.id?'Removing…':'Remove'}</button>}
+              <div style={{minWidth:0}}><div style={{fontSize:14,fontWeight:700}}>{item.name} {item.id === user?.tenantId && <span style={{fontSize:10,color:'#7b3044'}}>· ACTIVE</span>}</div><div style={{fontSize:11,color:'#806f70'}}>{item.id === 'default' ? 'Platform workspace' : item.active === false ? 'Archived tenant' : item.rental ? `${item.rental.planName} · ₹${item.rental.amountInr} / ${item.rental.durationDays} days · ${item.rental.status}` : 'Legacy workspace'}</div>{item.rental?.expiresAt && <div style={{fontSize:10,color:'#806f70',marginTop:3}}>Expires: {new Date(item.rental.expiresAt).toLocaleDateString('en-IN')}</div>}</div>
+              <div style={{display:'flex',gap:6,alignItems:'center',flexWrap:'wrap',justifyContent:'flex-end'}}>
+                {item.active === false ? <span style={{fontSize:11,color:'#806f70'}}>Archived</span> : item.rental && item.rental.status !== 'active' ? <button type="button" onClick={()=>verifyRentalPayment(item)} disabled={businessBusy} style={primary}>{businessBusy?'Saving…':'Verify payment & activate'}</button> : item.rental?.status === 'active' ? <button type="button" onClick={()=>suspendRental(item)} disabled={businessBusy} style={{...subtle,color:'#9b2635'}}>Suspend</button> : null}
+                {item.active === false || item.id === 'default' || item.id === user?.tenantId ? <span style={{fontSize:11,color:'#806f70'}}>Protected</span> : <button type="button" onClick={()=>removeBusiness(item)} disabled={!!removingBusiness} style={{...subtle,color:'#9b2635',borderColor:'#edcbd0',opacity:removingBusiness===item.id ? 0.7 : 1}}>{removingBusiness===item.id?'Removing…':'Archive'}</button>}
+              </div>
             </div>)}
           </div>
           {businessError && <p role="alert" style={{color:'#a52d38',fontSize:13,marginTop:12}}>{businessError}</p>}
