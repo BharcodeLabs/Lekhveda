@@ -1,7 +1,7 @@
-import { json, requireSession, readStore, writeStore, canWrite, appendHistory, loadBusinessScope, belongsToBusiness } from '../../_lib/core.js';
+import { json, requireActiveSession, readStore, writeStore, canWrite, appendHistory, loadBusinessScope, belongsToBusiness } from '../../_lib/core.js';
 
 export default async function handler(req,res) {
-  const session=requireSession(req,res); if(!session) return;
+  const session=await requireActiveSession(req,res); if(!session) return;
   const businessScope=session.role==='Admin' ? await loadBusinessScope(session) : null;
   const collection=String(req.query?.collection||'');
   const id=String(req.query?.id||'');
