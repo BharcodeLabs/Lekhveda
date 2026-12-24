@@ -79,8 +79,12 @@ export default async function handler(req,res) {
       if (!Number.isFinite(amountInr) || amountInr < 1 || amountInr > 1000000) return json(res,400,{error:'Enter a rental amount between ₹1 and ₹10,00,000.'});
       if (!Number.isInteger(durationDays) || durationDays < 1 || durationDays > 366) return json(res,400,{error:'Rental duration must be between 1 and 366 days.'});
       const target = businesses.find(item => item.id === businessId && item.active !== false);
-      if (!target?.rental) return json(res,404,{error:'Rental-enabled business not found.'});
-      const updated = {...target,rental:{...target.rental,planName,amountInr,durationDays,planUpdatedAt:new Date().toISOString()}};
+      if (!target) return json(res,404,{error:'Business workspace not found.'});
+      const now = new Date().toISOString();
+      const rental = target.rental
+        ? {...target.rental,planName,amountInr,durationDays,planUpdatedAt:now}
+        : {model:'rental',planName,amountInr,durationDays,currency:'INR',status:'pending_payment',paymentStatus:'pending',createdAt:now,startsAt:null,expiresAt:null,payments:[]};
+      const updated = {...target,rental};
       await saveBusinesses(businesses.map(item=>item.id===businessId?updated:item),sha);
       return json(res,200,{success:true,business:updated});
     }
