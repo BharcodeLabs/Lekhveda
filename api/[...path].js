@@ -99,6 +99,22 @@ export default async function handler(req,res) {
     } catch(e) { return json(res,e.status || 502,{error:e.message || 'Cloud import failed.',counts}); }
   }
 
+  // The desktop app's local PIN and paired-device mechanisms are intentionally
+  // superseded by the authenticated cloud session and Team roles in production.
+  if (collection === 'lock') {
+    if (req.method === 'GET' && parts[1] === 'staff') return json(res,200,{pinSet:false,staff:[]});
+    if (req.method === 'GET' && parts.length === 1) return json(res,200,{enabled:false,length:0,lengths:[],staffOn:false});
+    return json(res,409,{error:'Local app PINs are not used in the cloud workspace. Manage access from Team.'});
+  }
+  if (collection === 'phone-access') {
+    return json(res,403,{error:'Device pairing is not enabled for cloud workspaces. Sign in with a team account.'});
+  }
+  if (collection === 'backup-folder' && req.method === 'GET') return json(res,200,{path:'',cloud:true});
+  if (collection === 'backups' && req.method === 'GET') return json(res,200,[]);
+  if (collection === 'control-panel' || collection === 'folder-safety') {
+    return json(res,409,{error:'This desktop-only operation is not available in the cloud workspace.'});
+  }
+
   if (collection === 'period-lock') {
     const metaPath = `tenants/${session.tenantId}/records/meta.json`;
     try {
