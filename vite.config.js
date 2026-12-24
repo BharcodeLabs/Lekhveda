@@ -60,9 +60,9 @@ export default defineConfig({
       manifest: {
         name: 'Lekhveda',
         short_name: 'Lekhveda',
-        description: 'GST billing and business management by Bharcode Labs. Multi-user cloud workspace with GST invoices, purchases, inventory and reports. Cloud features are under active development.',
+        description: 'Lekhveda by Bharcode Labs — GST billing, accounting, inventory and business management in one workspace.',
         theme_color: '#5b1f2a',
-        background_color: '#f8fafc',
+        background_color: '#f3f0ed',
         display: 'standalone',
         // display_override gives Edge / Chrome the option to render in a
         // tighter "Window Controls Overlay" mode (the title bar disappears,
