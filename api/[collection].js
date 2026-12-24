@@ -114,6 +114,9 @@ export default async function handler(req,res) {
   // superseded by the authenticated cloud session and Team roles in production.
   // Profile images are stored inline in the cloud profile for this first
   // migration; there is no local picture directory to compact on Vercel.
+  if ((collection === 'save-pdf' || collection === 'trash-pdf') && req.method === 'POST') {
+    return json(res,409,{error:'Local saved-invoice folders are desktop-only. Use the browser PDF download instead.'});
+  }
   if (collection === 'pictures-to-slim' && req.method === 'GET') return json(res,200,{names:[]});
   if (collection === 'pictures' && req.method === 'POST') return json(res,409,{error:'Picture compaction is not required for cloud-stored profile images.'});
 
