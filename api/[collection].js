@@ -84,7 +84,7 @@ export default async function handler(req,res) {
         const rows=Array.isArray(values[i].value)?values[i].value:[];
         // PIN hashes are never returned in API responses or exported backups.
         const scopedRows = session.role === 'Admin' && key === 'profiles' ? [] : visibleRows(rows);
-        return [key,key==='profiles'?scopedRows.map(item=>{if(!item||typeof item!=='object'||Array.isArray(item))return item;const {hideLock,_hideTries,...profile}=item;return profile;}):scopedRows];
+        return [key,key==='profiles'?scopedRows.map(item=>{if(!item||typeof item!=='object'||Array.isArray(item))return item;const {hideLock: _hideLock,_hideTries,...profile}=item;return profile;}):scopedRows];
       }));
       const profile = await readStore(`tenants/${session.tenantId}/records/profile.json`,DEFAULT_PROFILE);
       const meta = await readStore(`tenants/${session.tenantId}/records/meta.json`,{});
@@ -107,7 +107,7 @@ export default async function handler(req,res) {
         const {value,sha} = await readStore(path,[]);
         const current = Array.isArray(value) ? value : [];
         let incoming = key==='profiles'
-          ? data[key].map(item=>{if(!item||typeof item!=='object'||Array.isArray(item))return item;const {hideLock,_hideTries,...profile}=item;return profile;})
+          ? data[key].map(item=>{if(!item||typeof item!=='object'||Array.isArray(item))return item;const {hideLock: _hideLock,_hideTries,...profile}=item;return profile;})
           : data[key];
         if (session.role === 'Admin') {
           incoming = incoming.map(item => stampBusinessRecord(item,session,businessScope,{allowUnassigned:false})).filter(Boolean);
@@ -289,7 +289,7 @@ export default async function handler(req,res) {
       // must not expose those profiles to an Admin account.
       if (collection === 'profiles' && session.role === 'Admin') return json(res,200,[]);
       return json(res,200,collection==='profiles'
-        ? rows.map(item=>{if(!item||typeof item!=='object'||Array.isArray(item))return item;const {hideLock,_hideTries,...profile}=item;return profile;})
+        ? rows.map(item=>{if(!item||typeof item!=='object'||Array.isArray(item))return item;const {hideLock: _hideLock,_hideTries,...profile}=item;return profile;})
         : visibleRows(rows));
     }
     if (collection === 'trash' && req.method === 'POST' && id && parts[2] === 'restore') {
