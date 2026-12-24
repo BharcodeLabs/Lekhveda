@@ -1,20 +1,30 @@
-import { json, requireSession, collectionPath, readStore, writeStore, canRead, canWrite } from '../_lib/core.js';
+import { json, requireSession, collectionPath, readStore, writeStore, canRead, canWrite, loadBusinessScope, belongsToBusiness, stampBusinessRecord } from '../_lib/core.js';
 
 export default async function handler(req,res) {
   const session = requireSession(req,res);
   if (!session) return;
   const collection = String(req.query.collection || '');
   const path = collectionPath(session,collection);
+  const businessScope = session.role === 'Admin' ? await loadBusinessScope(session) : null;
   if (!path) return json(res,404,{error:'Unknown data collection.'});
   if (req.method === 'GET') {
     if (!canRead(session)) return json(res,403,{error:'Read access denied.'});
-    try { const {value} = await readStore(path,[]); return json(res,200,{data:value}); }
+    try {
+      const {value} = await readStore(path,[]);
+      if (session.role === 'Admin' && collection === 'profiles') return json(res,200,{data:[]});
+      const data = session.role === 'Admin' && Array.isArray(value)
+        ? value.filter(row => belongsToBusiness(row,session,businessScope))
+        : value;
+      return json(res,200,{data});
+    }
     catch(e) { return json(res,502,{error:e.message || 'Could not read cloud data.'}); }
   }
   if (req.method === 'PUT') {
     if (!canWrite(session,collection)) return json(res,403,{error:'Your role cannot modify this collection.'});
-    const data = req.body?.data;
+    let data = req.body?.data;
+    if (session.role === 'Admin' && collection === 'profiles') return json(res,403,{error:'Business Admins cannot create additional business profiles.'});
     if (!Array.isArray(data) && (data === null || typeof data !== 'object')) return json(res,400,{error:'Data must be an object or array.'});
+    if (session.role === 'Admin' && Array.isArray(data)) { try { data = data.map(row => stampBusinessRecord(row,session,businessScope)); } catch(error) { return json(res,error.status || 403,{error:error.message}); } }
     if (JSON.stringify(data).length > 700000) return json(res,413,{error:'Collection exceeds the 900 KB storage limit.'});
     try {
       const {sha} = await readStore(path,[]);
