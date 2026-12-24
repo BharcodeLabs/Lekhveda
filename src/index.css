@@ -5220,3 +5220,10 @@ body { background: var(--bg); }
 .lekhveda-help-nudge-copy strong,.lekhveda-help-nudge-copy span { display:block; }
 .lekhveda-help-nudge-copy strong { font-size:.86rem; }
 .lekhveda-help-nudge-copy span { margin-top:.15rem; font-size:.76rem; color:var(--text-secondary); line-height:1.45; }
+
+
+/* Icon-only controls used in dialogs and compact desktop toolbars. */
+.btn-icon { display:inline-grid; place-items:center; width:34px; height:34px; border-radius:10px; color:var(--text-secondary); background:rgba(255,255,255,.48); border:1px solid var(--border); transition:background .16s ease,color .16s ease,border-color .16s ease; }
+.btn-icon:hover { color:var(--primary); background:var(--primary-light); border-color:var(--border-color); }
+.btn-icon:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+[data-theme="dark"] .btn-icon { background:rgba(255,255,255,.045); }
