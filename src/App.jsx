@@ -474,11 +474,11 @@ function App() {
 
     const checkServer = async () => {
       try {
-        // v1.10.84 - is the app's server really running? A GET can be answered
-        // by the offline copy (the api-cache), so with the server stopped the
-        // app showed old data with a green "running" dot. HEAD reaches the
-        // server or fails.
-        const live = await fetch('/api/profile', { method: 'HEAD', cache: 'no-store', signal: timeoutSignal(8000) });
+        // Lekhveda cloud deployment: use the dedicated health function.
+        // The profile endpoint is an authenticated JSON route and does not
+        // need to implement HEAD; probing it with HEAD made Vercel report the
+        // workspace as offline and showed the legacy desktop "Quick Start" page.
+        const live = await fetch('/api/health', { cache: 'no-store', signal: timeoutSignal(8000) });
         if (live.ok) {
           if (cancelled) return;
           misses = 0;
