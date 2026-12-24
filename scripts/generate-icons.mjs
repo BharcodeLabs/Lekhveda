@@ -44,7 +44,7 @@ async function renderPng(size, purpose) {
     const innerPng = await sharp(svgBuffer).resize(inner, inner).png().toBuffer();
     const gap = Math.round((size - inner) / 2);
     return sharp({
-      create: { width: size, height: size, channels: 4, background: '#1e40af' },
+      create: { width: size, height: size, channels: 4, background: '#351522' },
     })
       .composite([{ input: innerPng, top: gap, left: gap }])
       .png()
@@ -101,7 +101,7 @@ const ICO_SMALL = [16, 20, 24, 32, 48];   // simplified mark
 const ICO_LARGE = [64, 128, 256];         // full mark
 const ICO_OUT = path.join(ROOT, 'release-templates', '_system-scripts', 'app-icon.ico');
 
-// The same blue, the same letter, nothing that cannot survive being six
+// The same burgundy-and-gold monogram, nothing that cannot survive being six
 // pixels tall. Kept beside favicon.svg rather than replacing it: the web app
 // is never rendered at 16px.
 const SIMPLE_SVG = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
