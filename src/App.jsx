@@ -1232,7 +1232,7 @@ function App() {
                   new business (SettingsView takes ADD_BUSINESS_KEY).
                   v1.10.90 (#288) - these three need the Settings tick. */}
               {can(staff, 'settings') && (<>
-              <button title="Set up another business with its own invoices, numbering and GST details"
+              {document.documentElement.dataset.cloudRole !== 'Admin' && <button title="Set up another business with its own invoices, numbering and GST details"
                 className="profile-switcher-item profile-switcher-details profile-switcher-add"
                 onClick={() => {
                   setShowProfileMenu(false);
@@ -1243,7 +1243,7 @@ function App() {
                 }}
               >
                 <Plus size={13} /> Add another business
-              </button>
+              </button>}
               <button title="Change the name, address and GSTIN of this business"
                 className="profile-switcher-item profile-switcher-details"
                 onClick={() => { setShowProfileMenu(false); openSettingsSection('section-company'); }}
@@ -1256,7 +1256,7 @@ function App() {
                   Open a hidden business...
                 </button>
               )}
-              {can(staff, 'settings') && (
+              {can(staff, 'settings') && document.documentElement.dataset.cloudRole !== 'Admin' && (
                 <button title="Add, switch or remove businesses in Settings"
                   className="profile-switcher-item profile-switcher-manage"
                   onClick={() => { setShowProfileMenu(false); openSettingsSection('section-profiles'); }}
