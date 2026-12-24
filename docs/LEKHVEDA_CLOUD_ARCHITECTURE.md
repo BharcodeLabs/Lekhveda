@@ -1,34 +1,42 @@
-# Lekhveda cloud migration — implementation contract
+# Lekhveda cloud architecture
 
-## Current upstream architecture
-The imported DiceCodes application is a local-first React/Vite application backed by a large Express server. The server uses Node filesystem operations under a local `data/` directory, binds to localhost, and includes desktop/phone pairing and local operating-system integrations. Its own online-deployment guide explicitly says it is not safe or ready to host online without a proper server login and persistent storage.
+## Deployment
 
-## Target deployment
-- Frontend: Vercel static build from this repository.
+- Frontend: React + Vite on Vercel.
 - API: Vercel Node.js serverless functions.
-- Persistence: the separate private repository `BharcodeLabs/lekhveda-data`, accessed only from server-side functions.
-- No Supabase and no external database.
+- Persistence: private GitHub repository `BharcodeLabs/lekhveda-data`, accessed only server-side.
+- No Supabase or external database is currently used.
 
-## Required Vercel environment variables
-- `LEKHVEDA_DATA_TOKEN`: fine-grained GitHub token limited to Contents read/write for the private data repository.
-- `LEKHVEDA_SESSION_SECRET`: long random secret used to sign sessions.
+## Environment variables
+
+- `LEKHVEDA_DATA_TOKEN`: fine-grained GitHub token scoped to the private data repository, Contents read/write.
+- `LEKHVEDA_SESSION_SECRET`: long random signing secret.
 - `LEKHVEDA_OWNER_EMAIL`: initial owner login.
-- `LEKHVEDA_OWNER_PASSWORD_HASH`: password hash for the initial owner (never a plaintext password).
+- `LEKHVEDA_OWNER_PASSWORD_HASH`: PBKDF2-SHA256 password hash, never plaintext.
+- `LEKHVEDA_DATA_REPO`: optional repository override.
 
-These values must be configured in Vercel Project Settings → Environment Variables. Never commit actual values.
+Never commit or disclose these values.
 
-## Multi-user security requirements
-1. Authenticate every API request server-side.
-2. Derive the tenant/company scope from the verified session; never trust a tenant ID sent by the browser.
-3. Enforce role permissions server-side (Owner, Admin, Staff, Viewer).
-4. Keep the GitHub token server-side only.
-5. Validate request bodies and cap payload sizes.
-6. Use GitHub blob SHA checks for optimistic concurrency and return a conflict response when a write races.
-7. Record actor and timestamp for changes; avoid logging invoice/customer payloads.
-8. Test cross-tenant reads/writes, role bypass, session expiry, token leakage, restore, and concurrent writes before production.
+## Security model
 
-## Storage caveats
-A private GitHub repository is versioned file storage, not a transactional database. Every write creates a commit, concurrent writes can conflict, API limits apply, and removed records can remain in Git history. This is suitable only for a small, low-volume deployment after testing; it is not equivalent to a production accounting database.
+1. Every cloud data API request requires a signed, unexpired HttpOnly session.
+2. Tenant scope comes from the verified session, never a browser-supplied tenant ID.
+3. Server-side role checks gate writes and team administration.
+4. The GitHub token remains server-side.
+5. Request bodies and JSON file sizes are bounded.
+6. GitHub SHA writes use optimistic concurrency and return conflict errors.
+7. Local desktop PINs and phone pairing are not the cloud authentication system.
 
-## Migration status
-The frontend source has been imported and rebranded. The upstream Express filesystem server has **not** yet been replaced by a complete Vercel API. Do not enter real accounting data or treat the Vercel deployment as production-ready until the serverless API and authentication requirements above are implemented and verified.
+## Implemented API surface
+
+The API supports owner authentication, session validation, logout, team provisioning, cloud profile and metadata, CRUD collections, period-lock settings, invoice counter operations, trash/restore, and backup export/import. Dynamic routes are consolidated to respect Vercel Hobby function limits.
+
+## Explicit cloud gaps
+
+Recurring invoice generation/scheduling, full edit-history writes, picture attachment storage, bulk price updates, hidden-company PINs, local app PIN/staff PINs, phone pairing, filesystem backups, local folder selection, desktop control-panel/updater, and hardware integrations are not fully migrated. The frontend must not imply these are operational in cloud mode.
+
+## Storage limitations
+
+GitHub Contents API JSON files are versioned file storage, not a transactional database. Concurrent writes can race, each update creates a commit, API rate limits apply, and the implementation currently has an approximately 700 KB JSON size ceiling. It is a prototype/small-workspace persistence adapter, not a production accounting database.
+
+Do not use real customer, tax, bank, payroll, or statutory accounting data until end-to-end security, isolation, concurrency, recovery, and financial calculation tests are complete and the storage design is validated for the expected workload.
