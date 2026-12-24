@@ -30,5 +30,7 @@ jobs:
           node --check 'api/data/[collection].js'
           node --check 'api/[...path].js'
           node --check api/health.js
+          node --check api/version.js
+          node --check api/changelog.js
       - name: Build Vercel frontend
         run: npm run build
