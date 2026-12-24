@@ -54,7 +54,6 @@ export default async function handler(req,res) {
       if (!Number.isFinite(amountInr) || amountInr < 1 || amountInr > 1000000) return json(res,400,{error:'Enter a rental amount between ₹1 and ₹10,00,000.'});
       if (!Number.isInteger(durationDays) || durationDays < 1 || durationDays > 366) return json(res,400,{error:'Rental duration must be between 1 and 366 days.'});
       if (businesses.length >= 50) return json(res,409,{error:'The account has reached its 50-business limit.'});
-      if (businesses.some(item => item.name.toLowerCase() === name.toLowerCase())) return json(res,409,{error:'A business with this name already exists.'});
       const now = new Date().toISOString();
       const business = {
         id:`biz_${crypto.randomUUID().replace(/-/g,'').slice(0,20)}`,
@@ -128,6 +127,17 @@ export default async function handler(req,res) {
       const updated = {...target,rental:{...target.rental,status:'suspended',suspendedAt:new Date().toISOString(),paymentStatus:'verified'}};
       await saveBusinesses(businesses.map(item=>item.id===businessId?updated:item),sha);
       return json(res,200,{success:true,business:updated});
+    }
+
+    if (action === 'restore') {
+      const businessId = String(req.body?.businessId || '');
+      if (!businessId || businessId === 'default') return json(res,400,{error:'The platform workspace cannot be restored.'});
+      const target = businesses.find(item => item.id === businessId);
+      if (!target || target.active !== false) return json(res,404,{error:'Archived business workspace not found.'});
+      const {archivedAt,...retained} = target;
+      const restored = {...retained,active:true,restoredAt:new Date().toISOString()};
+      await saveBusinesses(businesses.map(item => item.id === businessId ? restored : item),sha);
+      return json(res,200,{success:true,business:restored,preserved:true});
     }
 
     if (action === 'remove') {
