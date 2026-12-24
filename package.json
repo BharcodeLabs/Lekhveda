@@ -79,7 +79,7 @@
   "scripts": {
     "server": "node server.js",
     "postinstall": "node scripts/bundle-tesseract-assets.mjs",
-    "prebuild": "node scripts/bundle-tesseract-assets.mjs",
+    "prebuild": "node scripts/generate-icons.mjs && node scripts/bundle-tesseract-assets.mjs",
     "dev": "node scripts/bundle-tesseract-assets.mjs && node server.js & vite",
     "dev:win": "node scripts/bundle-tesseract-assets.mjs && (start /b node server.js) && vite",
     "build": "vite build",
