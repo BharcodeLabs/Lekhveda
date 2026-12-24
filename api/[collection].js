@@ -78,7 +78,11 @@ export default async function handler(req,res) {
       const keys = Object.entries(importMap);
       const values = await Promise.all(keys.map(([,dir]) =>
         readStore(`tenants/${session.tenantId}/records/${dir}.json`,[])));
-      const data = Object.fromEntries(keys.map(([key],i)=>[key,Array.isArray(values[i].value)?values[i].value:[]]));
+      const data = Object.fromEntries(keys.map(([key],i)=>{
+        const rows=Array.isArray(values[i].value)?values[i].value:[];
+        // PIN hashes are never returned in API responses or exported backups.
+        return [key,key==='profiles'?rows.map(({hideLock,_hideTries,...profile})=>profile):rows];
+      }));
       const profile = await readStore(`tenants/${session.tenantId}/records/profile.json`,DEFAULT_PROFILE);
       const meta = await readStore(`tenants/${session.tenantId}/records/meta.json`,{});
       const safeMeta = Object.fromEntries(Object.entries(meta.value || {}).filter(([key])=>!['applock','stafflogins'].includes(String(key).toLowerCase())));
@@ -98,9 +102,12 @@ export default async function handler(req,res) {
         const path = `tenants/${session.tenantId}/records/${dir}.json`;
         const {value,sha} = await readStore(path,[]);
         const current = Array.isArray(value) ? value : [];
+        const incoming = key==='profiles'
+          ? data[key].map(({hideLock,_hideTries,...profile})=>profile)
+          : data[key];
         const next = [...current];
         let added = 0, skipped = 0;
-        for (const item of data[key]) {
+        for (const item of incoming) {
           if (!item || typeof item !== 'object' || Array.isArray(item) || !item.id) { skipped++; continue; }
           const index = next.findIndex(row=>String(row.id)===String(item.id));
           if (index >= 0) {
@@ -268,7 +275,10 @@ export default async function handler(req,res) {
   try {
     if (req.method === 'GET' && !id) {
       const {value} = await readStore(path,[]);
-      return json(res,200,Array.isArray(value)?value:[]);
+      const rows=Array.isArray(value)?value:[];
+      return json(res,200,collection==='profiles'
+        ? rows.map(({hideLock,_hideTries,...profile})=>profile)
+        : rows);
     }
     if (collection === 'trash' && req.method === 'POST' && id && parts[2] === 'restore') {
       if (!canWrite(session,'bills')) return json(res,403,{error:'Your role cannot restore invoices.'});
