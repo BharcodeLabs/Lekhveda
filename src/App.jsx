@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
-import { PanelLeftOpen, PanelLeftClose, Home, FileText, Settings, Plus, Users, Package, BarChart3, Wallet, RefreshCw, Receipt, BookOpen, Moon, Sun, Download, X, ShoppingCart, ChevronDown, Building2, Pencil, HelpCircle, Search, Command, Bell, Calculator, Menu, Heart, Banknote, Truck, Contact, Wrench, Bug, Store } from 'lucide-react';
+import { PanelLeftOpen, PanelLeftClose, Home, FileText, Settings, Plus, Users, Package, BarChart3, Wallet, RefreshCw, Receipt, BookOpen, Moon, Sun, Download, X, ShoppingCart, ChevronDown, Building2, Pencil, Search, Command, Bell, Calculator, Menu, Heart, Banknote, Truck, Contact, Wrench, Bug, Store } from 'lucide-react';
 import { getAllProfilesWithHidden, getProfile, switchBusiness, getEnabledModules, getMenuOrder, getMenuHidden, getMenuDots, onMenuChanged, getAllBills, getAllProducts, getAllRecurring, getStockAlertSettings, runUpdateNow, getLockStatus, visibleProfiles, hasHiddenProfiles, openHiddenCompanies, isOpenedHidden, DATA_SAVED_EVENT, getBusinessType, setEnabledModules } from './store';
 import { counterSwitchPatch, isCounterType } from './utils/counter'; // v1.10.90 (#288 counter)
 import { slimSavedPictures } from './utils/slimPictures'; // v1.10.90 (ERR-122)
-import { isModuleEnabled, localToday, DOCS_URL, trackedStock } from './utils';
+import { isModuleEnabled, localToday, trackedStock } from './utils';
 import { orderedMenu } from './utils/businessTypes';
 import SidebarMenu, { NavDot } from './components/SidebarMenu';
 import MenuCustomise, { onOpenCustomiseMenu } from './components/MenuCustomise';
@@ -87,8 +87,6 @@ import { StartingNote } from './components/AppLock';
 import { takeSettingsOf, onSwitchElsewhere, BUSINESS_SETTINGS_EVENT } from './utils/businessSwitch';
 import { PageBarSlots, fitPageBar } from './components/pageBarSlots';
 import { REPO_URL } from './utils/supporters';
-
-const openDocs = () => window.open(DOCS_URL, '_blank', 'noopener,noreferrer');
 
 // v1.10.90 (#292) - AbortSignal.timeout is Chrome / Edge 103+ only. An offline
 // Windows 10 PC never updates Edge, and with no WebView2 (it needs internet to
@@ -816,9 +814,6 @@ function App() {
     reports: { icon: BarChart3, label: 'Reports' },
     filing: { icon: BookOpen, label: 'GST Returns' },
     incometax: { icon: Calculator, label: 'Income Tax' },
-    // v1.10.75 - opens the online documentation, which covers every screen
-    // and stays current; the old built-in guide had fallen far behind.
-    guide: { icon: HelpCircle, label: 'User Guide', onClick: openDocs },
   };
   const navItems = menu.filter(m => m.section === 'main').map(m => ({ id: m.id, ...NAV_EXTRAS[m.id] }));
   const bottomIds = menu.filter(m => m.section === 'bottom').map(m => m.id);
@@ -905,9 +900,6 @@ function App() {
   const row = 'topbar-btn page-bar-btn';
   const gearRows = topIds.map(id => ({
     guide: [
-      <button key="guide" type="button" className={row} onClick={openDocs} title="Open the user guide in your browser">
-        <BookOpen size={18} aria-hidden="true" /><span className="pb-label">User guide</span>
-      </button>,
       <button key="keys" type="button" className={row} onClick={() => setShowShortcutsHelp(true)} title="See all keyboard shortcuts (Ctrl+/)">
         <Command size={18} aria-hidden="true" /><span className="pb-label">Keyboard shortcuts</span>
       </button>,
@@ -1352,7 +1344,7 @@ function App() {
         <TempFolderBanner onOpenSettings={openSettingsSection} />
         <ErrorBoundary key={currentView} onHome={() => setCurrentView('dashboard')}>
         {currentView === 'dashboard' && (
-          <Dashboard onNew={handleNewInvoice} onEdit={handleEditInvoice} onPrint={handlePrintInvoice} onDuplicate={handleDuplicateInvoice} onConvert={handleConvertToInvoice} onOpenProducts={() => setCurrentView('inventory')} onOpenPurchases={() => setCurrentView('purchases')} onOpenSettings={() => setCurrentView('settings')} onOpenGuide={openDocs} onOpenSupport={() => setCurrentView('support')} activeProfile={profile} onOpenCashAccounts={openCashAccounts}
+          <Dashboard onNew={handleNewInvoice} onEdit={handleEditInvoice} onPrint={handlePrintInvoice} onDuplicate={handleDuplicateInvoice} onConvert={handleConvertToInvoice} onOpenProducts={() => setCurrentView('inventory')} onOpenPurchases={() => setCurrentView('purchases')} onOpenSettings={() => setCurrentView('settings')} onOpenSupport={() => setCurrentView('support')} activeProfile={profile} onOpenCashAccounts={openCashAccounts}
             onOpenCounter={showIfModule('counter') && canSee(staff, 'counter') && isCounterType(getBusinessType()) ? () => setCurrentView('counter') : undefined} />
         )}
         {currentView === 'new' && (
@@ -1549,7 +1541,7 @@ function App() {
             onNewPurchase={handleNewPurchase} onRecordPayment={handleRecordPayment}
             onNewClient={() => setQuickAdd({ kind: 'client' })} onNewExpense={handleNewExpense} onCashEntry={handleCashEntry}
             onSettings={openSettingsSection} onDarkMode={() => setDarkMode(d => !d)}
-            onShortcuts={() => setShowShortcutsHelp(true)} onUpdate={() => setShowUpdateModal(true)} onOpenDocs={openDocs} />
+            onShortcuts={() => setShowShortcutsHelp(true)} onUpdate={() => setShowUpdateModal(true)} />
         </Suspense>
       )}
 
