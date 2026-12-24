@@ -1,15 +1,16 @@
+import { createElement } from 'react';
 import { Mail, Github, ShieldCheck, Sparkles, ExternalLink } from 'lucide-react';
 import PageHeader from './PageHeader';
 
 const REPO = 'https://github.com/BharcodeLabs/Lekhveda';
 const SUPPORT_EMAIL = 'Bharcodelabs@outlook.in';
 
-function SupportTile({ icon: Icon, title, description, href, action }) {
+function SupportTile({ icon, title, description, href, action }) {
   const external = !href.startsWith('mailto:');
   return (
     <a className="glass-panel lekhveda-support-tile" href={href} target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}>
-      <span className="lekhveda-support-icon"><Icon size={20} /></span>
+      <span className="lekhveda-support-icon">{createElement(icon, { size: 20 })}</span>
       <span className="lekhveda-support-copy">
         <strong>{title}</strong>
         <span>{description}</span>
