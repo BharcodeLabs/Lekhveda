@@ -144,6 +144,69 @@ export async function loadBusinesses() {
 export async function saveBusinesses(businesses, sha) {
   return writeStore('businesses.json', businesses, sha);
 }
+export async function loadBusinessScope(session) {
+  const [{value:profile},{value:businesses}] = await Promise.all([
+    readStore(`tenants/${session.tenantId}/records/profile.json`, {}),
+    loadBusinesses()
+  ]);
+  const business = businesses.find(item => item.id === session.tenantId);
+  return {
+    gstin: String(profile?.gstin || '').trim().toUpperCase(),
+    name: String(profile?.businessName || business?.name || 'My Business').trim().toLowerCase()
+  };
+}
+
+function recordBusinessIdentity(record) {
+  const profile = record?.data?.profile || {};
+  return {
+    gstin: String(profile.gstin ?? record?.ownerGstin ?? '').trim().toUpperCase(),
+    name: String(profile.businessName ?? record?.ownerName ?? '').trim().toLowerCase()
+  };
+}
+
+export function belongsToBusiness(record, session, scope) {
+  if (session.role !== 'Admin') return true;
+  if (!record || typeof record !== 'object') return false;
+  if (record.businessId) return record.businessId === session.tenantId;
+  const identity = recordBusinessIdentity(record);
+  if (identity.gstin && scope.gstin) return identity.gstin === scope.gstin;
+  if (identity.name && scope.name) return identity.name === scope.name;
+  return false;
+}
+
+export function stampBusinessRecord(record, session, scope, {allowUnassigned = true} = {}) {
+  if (!record || typeof record !== 'object' || Array.isArray(record)) {
+    const error = new Error('A business record must be an object.');
+    error.status = 400;
+    throw error;
+  }
+  if (session.role !== 'Admin') return record;
+  if (record.businessId && record.businessId !== session.tenantId) {
+    const error = new Error('This record belongs to a different business workspace.');
+    error.status = 403;
+    throw error;
+  }
+  const identity = recordBusinessIdentity(record);
+  if (identity.gstin && scope.gstin && identity.gstin !== scope.gstin) {
+    const error = new Error('This record belongs to a different business GSTIN.');
+    error.status = 403;
+    throw error;
+  }
+  if (identity.name && scope.name && identity.name !== scope.name
+      && !(identity.gstin && scope.gstin && identity.gstin === scope.gstin)) {
+    const error = new Error('This record belongs to a different business.');
+    error.status = 403;
+    throw error;
+  }
+  if (!identity.gstin && !identity.name && !allowUnassigned) return null;
+  return {
+    ...record,
+    businessId: session.tenantId,
+    ...(record.ownerGstin || scope.gstin ? {ownerGstin:record.ownerGstin || scope.gstin} : {}),
+    ...(record.ownerName || scope.name ? {ownerName:record.ownerName || scope.name} : {})
+  };
+}
+
 export async function loadUsers(tenantId) {
   return readStore(`tenants/${tenantId}/users.json`, []);
 }
