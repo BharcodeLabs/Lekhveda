@@ -20,6 +20,9 @@ export default function CloudAuthGate({ children }) {
   const [teamError,setTeamError] = useState('');
   const [newMember,setNewMember] = useState({name:'',email:'',password:'',role:'Staff'});
   const [businesses,setBusinesses] = useState([]);
+  const [ownerConsole,setOwnerConsole] = useState(()=>new URLSearchParams(window.location.search).get('workspace') !== '1');
+  const [ownerSearch,setOwnerSearch] = useState('');
+  const [ownerFilter,setOwnerFilter] = useState('all');
   const [businessOpen,setBusinessOpen] = useState(false);
   const [businessManageOpen,setBusinessManageOpen] = useState(false);
   const [removingBusiness,setRemovingBusiness] = useState('');
@@ -38,15 +41,17 @@ export default function CloudAuthGate({ children }) {
     setBusinesses(data.businesses || []);
   }, []);
 
-  async function selectBusiness(businessId) {
-    if (!businessId || businessId === user?.tenantId) return;
+  async function selectBusiness(businessId, enterWorkspace = false) {
+    if (!businessId) return;
+    if (businessId === user?.tenantId) { if (enterWorkspace) { window.history.replaceState({},'',`${window.location.pathname}?workspace=1`); setOwnerConsole(false); } return; }
     setBusinessBusy(true);
     setBusinessError('');
     try {
       const response = await fetch('/api/businesses',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({action:'select',businessId})});
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not switch business.');
-      window.location.reload();
+      if (enterWorkspace) window.location.assign(`${window.location.pathname}?workspace=1`);
+      else window.location.assign(window.location.pathname);
     } catch(error) {
       setBusinessError(error.message || 'Could not switch business.');
       setBusinessBusy(false);
@@ -68,7 +73,7 @@ export default function CloudAuthGate({ children }) {
       setNewBusinessAmount('499');
       setNewBusinessDays('30');
       setBusinessOpen(false);
-      await selectBusiness(data.business.id);
+      setBusinessError('Tenant created. Assign a Business Admin from its workspace after payment activation.');
     } catch(error) {
       setBusinessError(error.message || 'Could not create business.');
       setBusinessBusy(false);
@@ -81,7 +86,7 @@ export default function CloudAuthGate({ children }) {
     fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'})
       .then(async r => {
         if (!alive) return;
-        if (r.ok) { const data=await r.json(); setUser(data.user); document.documentElement.dataset.cloudRole = data.user?.role || ''; setStatus('authenticated'); try { await loadBusinesses(); } catch { /* workspace list can be retried from the selector */ } }
+        if (r.ok) { const data=await r.json(); setUser(data.user); setOwnerConsole(data.user?.role === 'Owner' && new URLSearchParams(window.location.search).get('workspace') !== '1'); document.documentElement.dataset.cloudRole = data.user?.role || ''; setStatus('authenticated'); try { await loadBusinesses(); } catch { /* workspace list can be retried from the selector */ } }
         else setStatus('login');
       })
       .catch(() => { if (alive) { setStatus('unavailable'); setError('Cannot reach Lekhveda cloud services. Check your connection and try again.'); } });
@@ -195,6 +200,22 @@ export default function CloudAuthGate({ children }) {
     }
   }
 
+  async function restoreBusiness(business) {
+    if (user?.role !== 'Owner' || !business || business.id === 'default' || business.active !== false || businessBusy) return;
+    setBusinessBusy(true);
+    setBusinessError('');
+    try {
+      const response = await fetch('/api/businesses',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({action:'restore',businessId:business.id})});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not restore this tenant.');
+      setBusinesses(current=>current.map(item=>item.id===business.id?data.business:item));
+    } catch(error) {
+      setBusinessError(error.message || 'Could not restore this tenant.');
+    } finally {
+      setBusinessBusy(false);
+    }
+  }
+
   async function addMember(event) {
     event.preventDefault();
     setTeamLoading(true);
@@ -214,13 +235,81 @@ export default function CloudAuthGate({ children }) {
 
   if (status === 'authenticated') {
     const canManage = ['Owner','Admin'].includes(user?.role);
+    if (user?.role === 'Owner' && ownerConsole) {
+      const customerTenants = businesses.filter(item=>item.id !== 'default');
+      const activeTenants = customerTenants.filter(item=>item.active !== false);
+      const archivedTenants = customerTenants.filter(item=>item.active === false);
+      const pendingTenants = activeTenants.filter(item=>!item.rental || item.rental.status !== 'active' || item.rentalExpired);
+      const paidTenants = activeTenants.filter(item=>item.rental?.status === 'active' && !item.rentalExpired);
+      const revenueRecorded = customerTenants.reduce((sum,item)=>sum+(Array.isArray(item.rental?.payments)?item.rental.payments.reduce((n,p)=>n+(Number(p.amountInr)||0),0):0),0);
+      const visibleTenants = customerTenants.filter(item=>(ownerFilter==='all' || (ownerFilter==='active' ? item.active !== false : item.active === false)) && [item.name,item.id,item.rental?.planName,item.rental?.status].join(' ').toLowerCase().includes(ownerSearch.trim().toLowerCase()));
+      const panelCard = {background:'#fff',border:'1px solid #eadfda',borderRadius:18,padding:18,boxShadow:'0 8px 28px rgba(50,20,28,.045)'};
+      const statCard = {background:'linear-gradient(145deg,#fff,#fbf6f3)',border:'1px solid #eadfda',borderRadius:16,padding:'17px 18px'};
+      const ownerAction = {...subtle,padding:'8px 10px',fontSize:12};
+      return <main style={{minHeight:'100vh',background:'radial-gradient(circle at 5% 0%,#f5e9e5,transparent 28%),linear-gradient(135deg,#f8f5f1,#f3ece7)',color:'#2b1820',fontFamily:'Inter,system-ui,sans-serif',padding:'24px clamp(14px,3vw,42px) 50px'}}>
+        <header style={{maxWidth:1440,margin:'0 auto 26px',display:'flex',justifyContent:'space-between',alignItems:'center',gap:16,flexWrap:'wrap'}}>
+          <div style={{display:'flex',alignItems:'center',gap:13}}><img src="/favicon.svg" alt="Lekhveda" width="48" height="48" style={{borderRadius:15,boxShadow:'0 8px 22px #32131b22'}}/><div><div style={{fontSize:10,letterSpacing:2.5,color:'#956d46',fontWeight:800}}>LEKHVEDA · PLATFORM</div><h1 style={{margin:'3px 0 0',font:'600 27px Georgia,serif',letterSpacing:-.5}}>Owner Control Centre</h1></div></div>
+          <div style={{display:'flex',alignItems:'center',gap:9,flexWrap:'wrap'}}><span style={{fontSize:12,color:'#806f70',padding:'8px 11px',background:'#fff9',border:'1px solid #eadfda',borderRadius:999}}>{user.email} · Global Owner</span><button onClick={()=>{setBusinessError('');setBusinessOpen(true);}} style={primary}>＋ Create tenant</button><button onClick={async()=>{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});setUser(null);delete document.documentElement.dataset.cloudRole;setStatus('login');}} style={subtle}>Sign out</button></div>
+        </header>
+        <section style={{maxWidth:1440,margin:'0 auto'}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'end',gap:12,flexWrap:'wrap',marginBottom:18}}><div><div style={{fontSize:11,fontWeight:800,letterSpacing:2,color:'#986f4a'}}>PLATFORM OVERVIEW</div><h2 style={{fontSize:23,margin:'5px 0 0',fontWeight:700}}>Your SaaS operations</h2><p style={{margin:'5px 0 0',fontSize:13,color:'#806f70'}}>Manage customer tenants, rental access, payment verification and account recovery from one place.</p></div><button style={ownerAction} onClick={()=>loadBusinesses().catch(e=>setBusinessError(e.message))}>↻ Refresh data</button></div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(165px,1fr))',gap:12,marginBottom:22}}>
+            <div style={statCard}><div style={{fontSize:11,color:'#806f70'}}>Total customer tenants</div><div style={{fontSize:30,fontWeight:750,marginTop:5}}>{customerTenants.length}</div><div style={{fontSize:11,color:'#9a7b70'}}>All records, including archived</div></div>
+            <div style={statCard}><div style={{fontSize:11,color:'#806f70'}}>Active tenants</div><div style={{fontSize:30,fontWeight:750,marginTop:5}}>{activeTenants.length}</div><div style={{fontSize:11,color:'#9a7b70'}}>Not archived</div></div>
+            <div style={statCard}><div style={{fontSize:11,color:'#806f70'}}>Rentals in good standing</div><div style={{fontSize:30,fontWeight:750,marginTop:5,color:'#287451'}}>{paidTenants.length}</div><div style={{fontSize:11,color:'#9a7b70'}}>Active and not expired</div></div>
+            <div style={statCard}><div style={{fontSize:11,color:'#806f70'}}>Pending / restricted</div><div style={{fontSize:30,fontWeight:750,marginTop:5,color:'#a66b27'}}>{pendingTenants.length}</div><div style={{fontSize:11,color:'#9a7b70'}}>Payment, suspension or expiry</div></div>
+            <div style={statCard}><div style={{fontSize:11,color:'#806f70'}}>Archived tenants</div><div style={{fontSize:30,fontWeight:750,marginTop:5}}>{archivedTenants.length}</div><div style={{fontSize:11,color:'#9a7b70'}}>Recoverable, data retained</div></div>
+            <div style={statCard}><div style={{fontSize:11,color:'#806f70'}}>Verified payments recorded</div><div style={{fontSize:25,fontWeight:750,marginTop:7}}>₹{revenueRecorded.toLocaleString('en-IN')}</div><div style={{fontSize:11,color:'#9a7b70'}}>Based on saved manual verifications</div></div>
+          </div>
+          <div style={{...panelCard,marginBottom:18,background:'linear-gradient(120deg,#321722,#542638)',color:'#fff8f1',border:0,display:'flex',justifyContent:'space-between',alignItems:'center',gap:16,flexWrap:'wrap'}}>
+            <div><div style={{fontSize:10,letterSpacing:2,color:'#d8b88e',fontWeight:800}}>GLOBAL OWNER ACCESS</div><div style={{font:'600 20px Georgia,serif',marginTop:5}}>You control the platform. Customers control only their own workspace.</div><div style={{fontSize:12,color:'#e5d4d1',marginTop:5}}>Tenant data remains separated by unique tenant ID. Business names are labels and may repeat.</div></div>
+            <button onClick={()=>selectBusiness('default',true)} style={{...primary,background:'#f8eee5',color:'#552638'}}>Open platform workspace</button>
+          </div>
+          <section style={panelCard}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap',marginBottom:14}}><div><h3 style={{fontSize:18,margin:0}}>Customer tenants</h3><p style={{fontSize:12,color:'#806f70',margin:'4px 0 0'}}>A tenant is identified by its internal ID, not its business name.</p></div><input aria-label="Search tenants" placeholder="Search name, ID or plan…" value={ownerSearch} onChange={e=>setOwnerSearch(e.target.value)} style={{...field,width:'min(100%,300px)',background:'#fff'}}/></div>
+            <div style={{display:'flex',gap:7,flexWrap:'wrap',marginBottom:15}}>{[['all','All tenants'],['active','Active'],['archived','Archived / recovery']].map(([key,label])=><button key={key} onClick={()=>setOwnerFilter(key)} style={{...ownerAction,background:ownerFilter===key?'#552638':'#fff',color:ownerFilter===key?'#fff':'#5b1f2a',borderColor:ownerFilter===key?'#552638':'#eadfda'}}>{label}</button>)}</div>
+            {businessError && <p role="alert" style={{background:'#fff1f0',border:'1px solid #f3c5c1',color:'#8b2630',padding:11,borderRadius:11,fontSize:13}}>{businessError}</p>}
+            <div style={{display:'grid',gap:10}}>
+              {visibleTenants.map(item=><article key={item.id} style={{border:'1px solid #eee3df',borderRadius:15,padding:15,background:item.active===false?'#faf7f5':'#fff',display:'grid',gridTemplateColumns:'minmax(180px,1.2fr) minmax(160px,1fr) minmax(220px,1.4fr)',gap:14,alignItems:'center'}}>
+                <div style={{minWidth:0}}><div style={{fontSize:15,fontWeight:750,overflowWrap:'anywhere'}}>{item.name}</div><div style={{fontSize:10,color:'#9a8582',fontFamily:'monospace',marginTop:4}}>{item.id}</div><div style={{fontSize:11,color:'#806f70',marginTop:4}}>{item.active===false?'Archived tenant':item.rental?.status==='active'&&!item.rentalExpired?'Active tenant':'Tenant access restricted'}</div></div>
+                <div style={{fontSize:12,color:'#5d4a4c'}}>{item.rental ? <><div style={{fontWeight:700}}>{item.rental.planName} · ₹{Number(item.rental.amountInr||0).toLocaleString('en-IN')}</div><div style={{color:'#806f70',marginTop:4}}>{item.rental.durationDays} days · {item.rental.status}{item.rentalExpired?' · expired':''}</div>{item.rental.expiresAt&&<div style={{color:'#806f70',marginTop:3}}>Expires {new Date(item.rental.expiresAt).toLocaleDateString('en-IN')}</div>}</> : <span style={{color:'#a66b27'}}>No rental assigned</span>}</div>
+                <div style={{display:'flex',gap:7,alignItems:'center',justifyContent:'flex-end',flexWrap:'wrap'}}>
+                  {item.active===false ? <button style={ownerAction} disabled={businessBusy} onClick={()=>restoreBusiness(item)}>↶ Restore tenant</button> : <>
+                    <button style={ownerAction} onClick={()=>editRentalPlan(item)} disabled={businessBusy}>{item.rental?'Edit plan':'Assign plan'}</button>
+                    {item.rental && (item.rental.status!=='active'||item.rentalExpired) && <button style={{...ownerAction,background:'#edf7f1',color:'#236744'}} disabled={businessBusy} onClick={()=>verifyRentalPayment(item)}>Verify payment</button>}
+                    {item.rental?.status==='active'&&!item.rentalExpired && <button style={{...ownerAction,color:'#9b2635'}} disabled={businessBusy} onClick={()=>suspendRental(item)}>Suspend</button>}
+                    <button style={ownerAction} onClick={()=>selectBusiness(item.id,true)} disabled={businessBusy}>Open workspace</button>
+                    <button style={{...ownerAction,color:'#9b2635'}} disabled={businessBusy||item.id===user?.tenantId} onClick={()=>removeBusiness(item)}>Archive</button>
+                  </>}
+                </div>
+              </article>)}
+              {visibleTenants.length===0 && <div style={{padding:30,textAlign:'center',color:'#806f70',fontSize:13}}>No tenants match this filter.</div>}
+            </div>
+          </section>
+          <div style={{fontSize:11,color:'#998785',textAlign:'center',marginTop:18}}>Lekhveda Platform Control · Bharcode Labs · Sole global Owner account</div>
+        </section>
+        {businessOpen && <div role="dialog" aria-modal="true" aria-label="Create business workspace" style={{position:'fixed',inset:0,zIndex:10002,background:'#21131788',display:'grid',placeItems:'center',padding:16}}>
+          <section style={{width:'min(100%,480px)',background:'rgba(255,248,244,.97)',border:'1px solid rgba(255,255,255,.7)',borderRadius:24,padding:26,boxShadow:'0 24px 90px #1d0e1466',backdropFilter:'blur(28px)',color:'#29151a'}}>
+            <div style={{fontSize:10,letterSpacing:2,color:'#8b5960',fontWeight:800}}>OWNER CONTROL</div><h2 style={{margin:'6px 0 8px',font:'600 25px Georgia,serif'}}>Create customer tenant</h2>
+            <p style={{fontSize:13,color:'#806f70',marginBottom:18}}>Business names can repeat. Each tenant receives a separate internal ID and isolated data space.</p>
+            <form onSubmit={createBusiness} style={{display:'grid',gap:12}}>
+              <input aria-label="Business name" placeholder="Business name" style={field} value={newBusinessName} onChange={e=>setNewBusinessName(e.target.value)} minLength={2} maxLength={100} required/>
+              <input aria-label="Rental plan name" placeholder="Plan name" style={field} value={newBusinessPlan} onChange={e=>setNewBusinessPlan(e.target.value)} maxLength={60} required/>
+              <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}><label style={{fontSize:12,color:'#806f70'}}>Rental amount (₹)<input aria-label="Rental amount" type="number" min="1" max="1000000" style={{...field,marginTop:5}} value={newBusinessAmount} onChange={e=>setNewBusinessAmount(e.target.value)} required/></label><label style={{fontSize:12,color:'#806f70'}}>Duration (days)<input aria-label="Rental duration" type="number" min="1" max="366" style={{...field,marginTop:5}} value={newBusinessDays} onChange={e=>setNewBusinessDays(e.target.value)} required/></label></div>
+              {businessError && <p role="alert" style={{color:'#a52d38',fontSize:13}}>{businessError}</p>}
+              <div style={{display:'flex',justifyContent:'flex-end',gap:8}}><button type="button" style={subtle} onClick={()=>setBusinessOpen(false)}>Cancel</button><button type="submit" style={primary} disabled={businessBusy}>{businessBusy?'Creating…':'Create tenant'}</button></div>
+            </form>
+          </section>
+        </div>}
+      </main>;
+    }
     return <>
       <div className="lekhveda-cloud-toolbar" style={{position:'fixed',zIndex:10000,right:16,top:16,display:'flex',gap:8,alignItems:'center',background:'rgba(255,248,244,.84)',border:'1px solid #eadfda',borderRadius:999,padding:'7px 10px 7px 14px',boxShadow:'0 4px 20px #32131b18',fontSize:12,color:'#58313a'}}>
         <span>{user?.name || user?.email} · {user?.role === 'Admin' ? 'Business Admin' : user?.role}</span>
         {businesses.length > 0 && <select aria-label="Active business workspace" value={user?.tenantId || 'default'} disabled={businessBusy || user?.role !== 'Owner'} onChange={e=>selectBusiness(e.target.value)} style={{...field,width:'auto',maxWidth:190,padding:'8px 10px',fontSize:12}}>
           {businesses.filter(item=>item.active !== false).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
         </select>}
-        {user?.role === 'Owner' && <><button onClick={()=>{setBusinessError('');setBusinessOpen(true);}} style={subtle}>＋ Business</button><button onClick={()=>{setBusinessError('');setBusinessManageOpen(true);}} style={subtle}>Manage businesses</button></>}
+        {user?.role === 'Owner' && <button onClick={()=>{setOwnerConsole(true);window.history.replaceState({},'',window.location.pathname);}} style={subtle}>Owner Control Centre</button>}
         {canManage && <button onClick={openTeam} style={subtle}>Team</button>}
         <button onClick={async()=>{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});setUser(null);delete document.documentElement.dataset.cloudRole;setStatus('login');}} style={primary}>Sign out</button>
       </div>
@@ -307,7 +396,7 @@ export default function CloudAuthGate({ children }) {
   return <main style={shell}><section style={card}>
     <div style={{display:'flex',alignItems:'center',gap:13,marginBottom:10}}><img src="/favicon.svg" alt="" width="52" height="52" style={{borderRadius:16,boxShadow:"0 8px 22px #32131b22"}}/><div><div style={{fontSize:10,letterSpacing:2,color:"#9B7444",fontWeight:800}}>BUSINESS WORKSPACE</div><h1 style={{font:'600 32px Georgia,serif',margin:'2px 0 0',letterSpacing:-1,color:'#351522'}}>Lekhveda</h1></div></div>
     <p style={{margin:'0 0 26px',color:'#806f70'}}>Sign in to your business workspace.</p>
-    <form onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email,password})});const data=await r.json();if(!r.ok)throw new Error(data.error || 'Sign in failed.');setUser(data.user);document.documentElement.dataset.cloudRole=data.user?.role || '';setStatus('authenticated');try{await loadBusinesses();}catch{ /* login remains valid if the workspace list needs a retry */ }}catch(err){setError(err.message || 'Unable to sign in.');}finally{setBusy(false);}}}>
+    <form onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email,password})});const data=await r.json();if(!r.ok)throw new Error(data.error || 'Sign in failed.');setUser(data.user);setOwnerConsole(data.user?.role === 'Owner' && new URLSearchParams(window.location.search).get('workspace') !== '1');document.documentElement.dataset.cloudRole=data.user?.role || '';setStatus('authenticated');try{await loadBusinesses();}catch{ /* login remains valid if the workspace list needs a retry */ }}catch(err){setError(err.message || 'Unable to sign in.');}finally{setBusy(false);}}}>
       <label style={{display:'block',fontSize:13,fontWeight:600,marginBottom:7}}>Email address</label>
       <input style={{...field,marginBottom:16}} type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required/>
       <label style={{display:'block',fontSize:13,fontWeight:600,marginBottom:7}}>Password</label>
