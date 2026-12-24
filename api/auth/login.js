@@ -1,4 +1,4 @@
-import { json, verifyPassword, issueSession, setSession, readStore, safeUser } from '../_lib/core.js';
+import { json, verifyPassword, issueSession, setSession, readStore, safeUser, loadBusinesses } from '../_lib/core.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') { res.setHeader('Allow','POST'); return json(res,405,{error:'Method not allowed'}); }
@@ -12,8 +12,12 @@ export default async function handler(req, res) {
     if (ownerEmail && normalized === ownerEmail && verifyPassword(password, ownerHash)) {
       user = { id:'owner', email:ownerEmail, name:'Owner', role:'Owner', tenantId:'default', active:true };
     } else {
-      const { value: users } = await readStore('tenants/default/users.json', []);
-      user = users.find(u => u.email === normalized && u.active !== false && verifyPassword(password, u.passwordHash));
+      const {value: businesses} = await loadBusinesses();
+      for (const business of businesses) {
+        const {value: users} = await readStore(`tenants/${business.id}/users.json`, []);
+        const match = users.find(u => u.email === normalized && u.active !== false && verifyPassword(password, u.passwordHash));
+        if (match) { user = match; break; }
+      }
     }
     if (!user) return json(res,401,{error:'Invalid email or password.'});
     const token = issueSession({ id:user.id, email:user.email, name:user.name, role:user.role, tenantId:user.tenantId || 'default' });
