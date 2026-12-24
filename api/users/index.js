@@ -1,4 +1,4 @@
-import { json, requireSession, loadUsers, saveUsers, hashPassword, safeUser } from '../_lib/core.js';
+import { json, requireSession, loadUsers, saveUsers, hashPassword, safeUser, loadBusinesses } from '../_lib/core.js';
 import crypto from 'node:crypto';
 
 export default async function handler(req,res) {
@@ -18,7 +18,12 @@ export default async function handler(req,res) {
       const {value:users,sha} = await loadUsers(session.tenantId);
       if (users.length >= 100) return json(res,409,{error:'This workspace has reached its 100-user limit.'});
       const normalized = email.trim().toLowerCase();
-      if (normalized === process.env.LEKHVEDA_OWNER_EMAIL?.trim().toLowerCase() || users.some(u=>u.email===normalized)) return json(res,409,{error:'A user with this email already exists.'});
+      const {value:businesses} = await loadBusinesses();
+      if (normalized === process.env.LEKHVEDA_OWNER_EMAIL?.trim().toLowerCase()) return json(res,409,{error:'A user with this email already exists.'});
+      for (const business of businesses) {
+        const {value:existingUsers} = await loadUsers(business.id);
+        if (existingUsers.some(u=>u.email===normalized)) return json(res,409,{error:'This email is already assigned to a Lekhveda business.'});
+      }
       const user = {id:crypto.randomUUID(),name:name.trim(),email:normalized,role,tenantId:session.tenantId,active:true,passwordHash:hashPassword(password),createdAt:new Date().toISOString()};
       await saveUsers(session.tenantId,[...users,user],sha);
       return json(res,201,{user:safeUser(user)});
