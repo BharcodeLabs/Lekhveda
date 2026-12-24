@@ -69,6 +69,22 @@ export default async function handler(req,res) {
       return json(res,201,{business});
     }
 
+    if (action === 'update-plan') {
+      const businessId = String(req.body?.businessId || '');
+      const planName = String(req.body?.planName || '').trim().slice(0,60);
+      const amountInr = Number(req.body?.amountInr);
+      const durationDays = Number(req.body?.durationDays);
+      if (!businessId || businessId === 'default') return json(res,400,{error:'Select a customer business.'});
+      if (planName.length < 2) return json(res,400,{error:'Plan name must be at least 2 characters.'});
+      if (!Number.isFinite(amountInr) || amountInr < 1 || amountInr > 1000000) return json(res,400,{error:'Enter a rental amount between ₹1 and ₹10,00,000.'});
+      if (!Number.isInteger(durationDays) || durationDays < 1 || durationDays > 366) return json(res,400,{error:'Rental duration must be between 1 and 366 days.'});
+      const target = businesses.find(item => item.id === businessId && item.active !== false);
+      if (!target?.rental) return json(res,404,{error:'Rental-enabled business not found.'});
+      const updated = {...target,rental:{...target.rental,planName,amountInr,durationDays,planUpdatedAt:new Date().toISOString()}};
+      await saveBusinesses(businesses.map(item=>item.id===businessId?updated:item),sha);
+      return json(res,200,{success:true,business:updated});
+    }
+
     if (action === 'verify-payment') {
       const businessId = String(req.body?.businessId || '');
       const paymentReference = String(req.body?.paymentReference || '').trim();
