@@ -1,4 +1,4 @@
-import { json, requireSession, readStore, writeStore, canWrite, appendHistory, loadBusinessScope, belongsToBusiness, stampBusinessRecord } from './_lib/core.js';
+import { json, requireActiveSession, readStore, writeStore, canWrite, appendHistory, loadBusinessScope, belongsToBusiness, stampBusinessRecord } from './_lib/core.js';
 import crypto from 'node:crypto';
 
 const MAP = new Set([
@@ -27,7 +27,7 @@ export default async function handler(req,res) {
   const parts = [collection];
   const id = '';
   if (!collection) return json(res,404,{error:'API route not found.'});
-  const session = requireSession(req,res);
+  const session = await requireActiveSession(req,res);
   if (!session) return;
   const businessScope = session.role === 'Admin' ? await loadBusinessScope(session) : null;
   const visibleRows = rows => session.role === 'Admin' ? rows.filter(row => belongsToBusiness(row,session,businessScope)) : rows;
