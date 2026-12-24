@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 const MAP = new Set([
   'bills','clients','products','expenses','receipts','purchases','suppliers',
   'purchase-orders','debit-notes','cash-book','transfers','stock-adjustments',
-  'bank-statements','templates','recurring','productions','profiles'
+  'bank-statements','templates','recurring','productions','staff','attendance','job-work','client-material','profiles'
 ]);
 const DEFAULT_PROFILE = {
   businessName:'', address:'', state:'', gstin:'', pan:'', email:'', phone:'',
