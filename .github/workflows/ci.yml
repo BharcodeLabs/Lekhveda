@@ -35,5 +35,9 @@ jobs:
           node --check api/version.js
           node --check api/changelog.js
           node --check scripts/make-owner-password-hash.mjs
+      - name: Run unit and regression tests
+        run: npm run test:unit
+      - name: Lint source
+        run: npm run lint
       - name: Build Vercel frontend
         run: npm run build
