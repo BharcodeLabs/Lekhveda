@@ -1163,7 +1163,7 @@ function App() {
           <div className={`sidebar-logo${ownBrand && brand.logo ? ' sidebar-logo-own' : ''}`}>
             {ownBrand && brand.logo ? <img src={brand.logo} alt="" />
               : ownBrand ? <span className="sidebar-logo-letter">{brand.businessName.trim().charAt(0).toUpperCase()}</span>
-                : <span className="lekhveda-mark">L</span>}
+                : <img src="/favicon.svg" alt="" aria-hidden="true" />}
           </div>
           {/* "by Bharcode Labs" always stays, under their name too. */}
           <div className="sidebar-brand-text">
@@ -1630,13 +1630,13 @@ function App() {
                   <ul style={{ margin: 0, paddingLeft: '1.2rem' }}>
                     {releaseNoteTitles(updateInfo.releaseNotes).map((t) => <li key={t} style={{ marginBottom: '0.2rem' }}>{t}</li>)}
                   </ul>
-                  <a href={updateInfo.releaseUrl || 'https://github.com/IamRamgarhia/Free-GST-Billing-Software/releases/latest'} target="_blank" rel="noopener noreferrer"
+                  <a href={(updateInfo.releaseUrl?.startsWith('https://github.com/BharcodeLabs/Lekhveda/releases') ? updateInfo.releaseUrl : 'https://github.com/BharcodeLabs/Lekhveda/releases/latest')} target="_blank" rel="noopener noreferrer"
                     style={{ display: 'inline-block', marginTop: '0.5rem', color: 'var(--primary)' }}>Read the full notes on GitHub</a>
                 </>
               ) : updateInfo.releaseNotes ? <div style={{ whiteSpace: 'pre-wrap' }}>{updateInfo.releaseNotes}</div> : (
                 <span style={{ color: 'var(--text-muted)' }}>
                   No release notes available — see the full changelog at{' '}
-                  <a href={updateInfo.releaseUrl || 'https://github.com/IamRamgarhia/Free-GST-Billing-Software/releases'} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)' }}>GitHub Releases</a>.
+                  <a href={(updateInfo.releaseUrl?.startsWith('https://github.com/BharcodeLabs/Lekhveda/releases') ? updateInfo.releaseUrl : 'https://github.com/BharcodeLabs/Lekhveda/releases')} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)' }}>GitHub Releases</a>.
                 </span>
               )}
             </div>
