@@ -1,8 +1,8 @@
-import { json, requireSession, loadUsers, saveUsers, hashPassword, safeUser, loadBusinesses } from '../_lib/core.js';
+import { json, requireActiveSession, loadUsers, saveUsers, hashPassword, safeUser, loadBusinesses } from '../_lib/core.js';
 import crypto from 'node:crypto';
 
 export default async function handler(req,res) {
-  const session = requireSession(req,res);
+  const session = await requireActiveSession(req,res);
   if (!session) return;
   if (req.method === 'GET') {
     if (!['Owner','Admin'].includes(session.role)) return json(res,403,{error:'Only Owner or Admin can manage users.'});
