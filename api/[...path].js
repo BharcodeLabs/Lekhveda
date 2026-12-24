@@ -22,6 +22,20 @@ export default async function handler(req,res) {
   const session = requireSession(req,res);
   if (!session) return;
 
+  const datedCollections = new Set(['bills','expenses','receipts','purchases','debit-notes','cash-book','stock-adjustments','transfers','job-work','client-material']);
+  const recordDate = (kind,record) => {
+    if (!record || typeof record !== 'object') return '';
+    const raw = kind === 'bills' ? record.invoiceDate : (record.date || record.workDate || record.materialDate || '');
+    return /^\d{4}-\d{2}-\d{2}$/.test(String(raw)) ? String(raw) : '';
+  };
+  const isPeriodLocked = async (kind,record) => {
+    const date = recordDate(kind,record);
+    if (!date || !datedCollections.has(kind)) return false;
+    const {value:meta} = await readStore(`tenants/${session.tenantId}/records/meta.json`,{});
+    const upTo = String(meta?.periodLock?.upTo || '');
+    return /^\d{4}-\d{2}-\d{2}$/.test(upTo) && date <= upTo;
+  };
+
   // Cloud backup export/import replaces the desktop server's local-folder
   // backup routes. Imports are owner/admin-only and merge by stable record id.
   const importMap = {
@@ -204,6 +218,7 @@ export default async function handler(req,res) {
       if (!canWrite(session,'bills')) return json(res,403,{error:'Your role cannot restore invoices.'});
       const trashed = records.find(item=>String(item.id)===id);
       if (!trashed) return json(res,404,{error:'Trashed invoice not found.'});
+      if (await isPeriodLocked('bills',trashed)) return json(res,423,{error:'This invoice is dated within the closed accounting period.',code:'period-locked'});
       const billsPath = `tenants/${session.tenantId}/records/bills.json`;
       const {value:billsValue,sha:billsSha} = await readStore(billsPath,[]);
       const bills = Array.isArray(billsValue) ? billsValue : [];
@@ -218,6 +233,10 @@ export default async function handler(req,res) {
       const record = req.body;
       if (!record || typeof record !== 'object' || Array.isArray(record)) return json(res,400,{error:'A record object is required.'});
       if (collection === 'bills' && !record.id) return json(res,400,{error:'Bill must have an id.'});
+      const previous = records.find(item=>String(item.id)===String(record.id));
+      if (await isPeriodLocked(collection,previous) || await isPeriodLocked(collection,record)) {
+        return json(res,423,{error:'This record is dated within the closed accounting period.',code:'period-locked'});
+      }
       if (!record.id) record.id = `${collection.slice(0,3)}_${crypto.randomUUID()}`;
       const index = records.findIndex(item=>String(item.id)===String(record.id));
       const overwrite = req.query.overwrite === '1' || req.query.overwrite === 'true';
@@ -233,6 +252,7 @@ export default async function handler(req,res) {
       if (!canWrite(session,collection)) return json(res,403,{error:'Your role cannot delete this record type.'});
       const existing = records.find(item=>String(item.id)===id);
       if (!existing) return json(res,200,{success:true});
+      if (await isPeriodLocked(collection,existing)) return json(res,423,{error:'This record is dated within the closed accounting period.',code:'period-locked'});
       if (collection === 'bills') {
         const trashPath = `tenants/${session.tenantId}/records/trash.json`;
         const {value:trashValue,sha:trashSha} = await readStore(trashPath,[]);
