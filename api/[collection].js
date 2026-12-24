@@ -1,4 +1,4 @@
-import { json, requireSession, readStore, writeStore, canWrite } from './_lib/core.js';
+import { json, requireSession, readStore, writeStore, canWrite, appendHistory } from './_lib/core.js';
 import crypto from 'node:crypto';
 
 const MAP = new Set([
@@ -35,6 +35,24 @@ export default async function handler(req,res) {
     if (!record || typeof record !== 'object') return '';
     const raw = kind === 'bills' ? record.invoiceDate : (record.date || record.workDate || record.materialDate || '');
     return /^\d{4}-\d{2}-\d{2}$/.test(String(raw)) ? String(raw) : '';
+  };
+  const audit = async (kind, action, record) => {
+    if (!record || typeof record !== 'object') return;
+    const number = String(record.invoiceNumber || record.dnNumber || record.receiptNo || record.challanNo || record.name || record.id || '').slice(0,80);
+    const date = String(kind === 'bills' ? record.invoiceDate : (record.date || record.workDate || record.materialDate || '')).slice(0,10);
+    const total = Number(record.totalAmount ?? record.total ?? record.amount);
+    try {
+      await appendHistory(session.tenantId, {
+        at:new Date().toISOString(), kind, action,
+        id:String(record.id || '').slice(0,100), number, date,
+        ...(Number.isFinite(total) ? {total} : {}),
+        actorRole:session.role
+      });
+    } catch(error) {
+      // The business write is already committed. Keep it successful, but
+      // surface audit-store trouble in server logs without recording payloads.
+      console.warn('[lekhveda-history] append failed:',error.message);
+    }
   };
   const isPeriodLocked = async (kind,record) => {
     const date = recordDate(kind,record);
@@ -148,6 +166,7 @@ export default async function handler(req,res) {
         if (upTo) next.periodLock = {upTo,at:new Date().toISOString()};
         else delete next.periodLock;
         await writeStore(metaPath,next,sha);
+        await audit('books',upTo?'closed':'opened',{id:'period-lock',date:upTo});
         return json(res,200,{ok:true,upTo});
       }
     } catch(e) { return json(res,e.status || 502,{error:e.message || 'Could not update the book closing date.'}); }
@@ -294,6 +313,7 @@ export default async function handler(req,res) {
         if(JSON.stringify(next).length>700000) return json(res,413,{error:'Collection exceeds the 700 KB cloud storage limit.'});
         try {
           await writeStore(path,next,sha);
+          await audit(collection,previous?'updated':'created',record);
           return json(res,200,collection==='bills'?{success:true}:{success:true,id:record.id,record,entry:record});
         } catch(error) {
           if(error.status!==409 || attempt===3) throw error;
@@ -316,6 +336,7 @@ export default async function handler(req,res) {
         }
         try {
           await writeStore(path,records.filter(item=>String(item.id)!==id),sha);
+          await audit(collection,'deleted',existing);
           return json(res,200,{success:true});
         } catch(error) {
           if(error.status!==409 || attempt===3) throw error;
