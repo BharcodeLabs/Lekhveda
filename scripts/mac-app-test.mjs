@@ -3,7 +3,7 @@
 // files inside the signed .app), and must point at the new DMG instead.
 // The app itself is built and started on a Mac by .github/workflows/mac-app.yml.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { MAC_DMG_NAME, MAC_DMG_URL, updateDownloadUrlFor, updateHintFor, updateStepFromLine } from '../src/utils/installKind.js';
 
 // The ZIP (no install-kind.txt) keeps its updater: no hint, no download link.
@@ -32,7 +32,7 @@ for (const k of ['deb', 'appimage', 'docker']) assert.equal(updateDownloadUrlFor
 const build = readFileSync(new URL('./build-mac-app.sh', import.meta.url), 'utf8');
 assert.match(build, /echo macapp > "\$APP_RES\/app\/install-kind\.txt"/);
 assert.ok(build.includes(MAC_DMG_NAME));
-assert.ok(readFileSync(new URL('../.github/workflows/mac-app.yml', import.meta.url), 'utf8').includes(MAC_DMG_NAME));
+// A web-only deployment does not ship the optional desktop release workflow.\n// If that workflow is present in a desktop distribution, keep checking its artifact name.\nconst macWorkflow = new URL('../.github/workflows/mac-app.yml', import.meta.url);\nif (existsSync(macWorkflow)) assert.ok(readFileSync(macWorkflow, 'utf8').includes(MAC_DMG_NAME));
 
 // v1.10.86 - the ZIP updaters' lines become the progress window's steps. Read
 // from the scripts themselves, so a reworded line fails here, not on a PC.
