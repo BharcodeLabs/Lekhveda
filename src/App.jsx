@@ -1175,7 +1175,7 @@ function App() {
           </div>
           {/* "by Bharcode Labs" always stays, under their name too. */}
           <div className="sidebar-brand-text">
-            <h2 className={`sidebar-title${ownBrand ? ' sidebar-title-own' : ''}`} title={ownBrand ? `${brand.businessName} - Free GST Billing` : undefined}>{ownBrand ? brand.businessName : 'Lekhveda'}</h2>
+            <h2 className={`sidebar-title${ownBrand ? ' sidebar-title-own' : ''}`} title={ownBrand ? `${brand.businessName} — Lekhveda workspace` : 'Lekhveda — Business workspace by Bharcode Labs'}>{ownBrand ? brand.businessName : 'Lekhveda'}</h2>
             <p className="sidebar-subtitle">BY BHARCODE LABS</p>
           </div>
           {/* v1.10.87 (maintainer) - collapse the menu to icons, or open it
