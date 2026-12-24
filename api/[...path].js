@@ -14,8 +14,19 @@ const DEFAULT_PROFILE = {
 export default async function handler(req,res) {
   // Vercel supplies a single dynamic segment as a string and deeper paths as an array.
   // Treating the single-segment form as [] made /api/profile return 404 on production.
-  const rawPath = req.query.path;
-  const parts = Array.isArray(rawPath) ? rawPath : (rawPath ? [rawPath] : []);
+  const rawPath = req.query?.path;
+  let parts = Array.isArray(rawPath) ? rawPath : (rawPath ? [rawPath] : []);
+  if (!parts.length) {
+    // Some Vercel function invocations omit the catch-all query parameter.
+    // Recover the route from the original request URL rather than returning a
+    // false 404 for valid one-segment endpoints such as /api/profile.
+    const pathname = String(req.url || req.originalUrl || req.path || '').split('?')[0];
+    const apiAt = pathname.indexOf('/api/');
+    const route = apiAt >= 0 ? pathname.slice(apiAt + 5) : '';
+    parts = route.split('/').filter(Boolean).map(part => {
+      try { return decodeURIComponent(part); } catch { return part; }
+    });
+  }
   const collection = String(parts[0] || '');
   const id = parts[1] ? String(parts[1]) : '';
   if (!collection) return json(res,404,{error:'API route not found.'});
