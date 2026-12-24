@@ -83,6 +83,7 @@ export default async function handler(req,res) {
 
     if (!COLLECTIONS.has(collection)) return json(res,404,{error:'Unknown API collection.'});
     if (req.method === 'DELETE') {
+      if (collection === 'profiles' && session.role === 'Admin') return json(res,403,{error:'Business Admins cannot remove or manage other business profiles.'});
       if (!canWrite(session,collection)) return json(res,403,{error:'Your role cannot delete this record type.'});
       const path=`tenants/${session.tenantId}/records/${collection}.json`;
       for(let attempt=0;attempt<4;attempt++){
