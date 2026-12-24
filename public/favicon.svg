@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#1e40af"/>
-  <rect x="4" y="4" width="56" height="56" rx="10" fill="#2563eb"/>
-  <path d="M18 16h28a2 2 0 012 2v28a2 2 0 01-2 2H18a2 2 0 01-2-2V18a2 2 0 012-2z" fill="#fff" opacity="0.15"/>
-  <text x="32" y="44" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="26" fill="#fff">B</text>
-  <rect x="14" y="50" width="36" height="3" rx="1.5" fill="#60a5fa"/>
+  <defs><linearGradient id="g" x1="8" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#8A4054"/><stop offset="1" stop-color="#351522"/></linearGradient><linearGradient id="gold" x1="17" y1="9" x2="48" y2="55" gradientUnits="userSpaceOnUse"><stop stop-color="#F5E2BA"/><stop offset="1" stop-color="#C69A5C"/></linearGradient></defs>
+  <rect width="64" height="64" rx="17" fill="url(#g)"/><rect x="3.5" y="3.5" width="57" height="57" rx="14" stroke="rgba(245,226,186,.35)"/>
+  <path d="M20 15v34h27" stroke="url(#gold)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 32h18" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="46" cy="48" r="3" fill="#F5E2BA"/>
 </svg>
