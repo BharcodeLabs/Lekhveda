@@ -215,6 +215,6 @@ export async function saveUsers(tenantId, users, sha) {
   return writeStore(`tenants/${tenantId}/users.json`, users, sha);
 }
 export function safeUser(user) {
-  const { passwordHash, ...publicUser } = user;
+  const { passwordHash: _passwordHash, ...publicUser } = user;
   return publicUser;
 }
