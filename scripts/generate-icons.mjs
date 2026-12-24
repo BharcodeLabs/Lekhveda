@@ -104,14 +104,16 @@ const ICO_OUT = path.join(ROOT, 'release-templates', '_system-scripts', 'app-ico
 // The same burgundy-and-gold monogram, nothing that cannot survive being six
 // pixels tall. Kept beside favicon.svg rather than replacing it: the web app
 // is never rendered at 16px.
-const SIMPLE_SVG = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+const SIMPLE_SVG = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <defs>
-    <linearGradient id="g" x1="8" y1="4" x2="58" y2="62"><stop stop-color="#8A4054"/><stop offset="1" stop-color="#351522"/></linearGradient>
-    <linearGradient id="gold" x1="17" y1="9" x2="48" y2="55"><stop stop-color="#F5E2BA"/><stop offset="1" stop-color="#C69A5C"/></linearGradient>
+    <linearGradient id="bg" x1="12" y1="8" x2="116" y2="122"><stop stop-color="#59303D"/><stop offset=".55" stop-color="#321D27"/><stop offset="1" stop-color="#21141C"/></linearGradient>
+    <linearGradient id="gold" x1="30" y1="24" x2="100" y2="105"><stop stop-color="#F4E6C9"/><stop offset=".52" stop-color="#D7B77D"/><stop offset="1" stop-color="#A77B43"/></linearGradient>
   </defs>
-  <rect width="64" height="64" rx="13" fill="url(#g)"/>
-  <path d="M20 15v34h27" stroke="url(#gold)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M20 32h18" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
+  <rect x="3" y="3" width="122" height="122" rx="34" fill="url(#bg)"/>
+  <rect x="4" y="4" width="120" height="120" rx="33" stroke="#EAD6B2" stroke-opacity=".34" stroke-width="1.5"/>
+  <path d="M39 30V91H88" stroke="url(#gold)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M39 60H72L89 43" stroke="url(#gold)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="91" cy="43" r="4" fill="#F4E6C9"/>
 </svg>`);
 
 // An uncompressed icon image: a BITMAPINFOHEADER whose height is doubled
