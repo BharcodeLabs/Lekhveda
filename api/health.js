@@ -6,12 +6,15 @@ export default function handler(req, res) {
 
   const dataStoreConfigured = Boolean(process.env.LEKHVEDA_DATA_TOKEN);
   const sessionConfigured = Boolean(process.env.LEKHVEDA_SESSION_SECRET);
+  const ownerConfigured = Boolean(process.env.LEKHVEDA_OWNER_EMAIL && process.env.LEKHVEDA_OWNER_PASSWORD_HASH);
+  const productionReady = dataStoreConfigured && sessionConfigured && ownerConfigured;
 
   return res.status(200).json({
     app: 'Lekhveda',
     status: 'online',
     cloudStorage: dataStoreConfigured ? 'configured' : 'not-configured',
     authentication: sessionConfigured ? 'configured' : 'not-configured',
-    productionReady: false,
+    ownerAccount: ownerConfigured ? 'configured' : 'not-configured',
+    productionReady,
   });
 }
