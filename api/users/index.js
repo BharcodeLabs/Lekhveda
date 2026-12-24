@@ -12,10 +12,11 @@ export default async function handler(req,res) {
   if (req.method === 'POST') {
     if (!['Owner','Admin'].includes(session.role)) return json(res,403,{error:'Only Owner or Admin can add users.'});
     const {name,email,password,role='Staff'} = req.body || {};
-    if (typeof name !== 'string' || name.trim().length < 2 || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof password !== 'string' || password.length < 10) return json(res,400,{error:'Provide a name, valid email and password of at least 10 characters.'});
+    if (typeof name !== 'string' || name.trim().length < 2 || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof password !== 'string' || password.length < 10 || password.length > 200) return json(res,400,{error:'Provide a name, valid email and password of at least 10 characters.'});
     if (!['Admin','Staff','Viewer'].includes(role) || (session.role === 'Admin' && role !== 'Staff' && role !== 'Viewer')) return json(res,403,{error:'You cannot assign that role.'});
     try {
       const {value:users,sha} = await loadUsers(session.tenantId);
+      if (users.length >= 100) return json(res,409,{error:'This workspace has reached its 100-user limit.'});
       const normalized = email.trim().toLowerCase();
       if (normalized === process.env.LEKHVEDA_OWNER_EMAIL?.trim().toLowerCase() || users.some(u=>u.email===normalized)) return json(res,409,{error:'A user with this email already exists.'});
       const user = {id:crypto.randomUUID(),name:name.trim(),email:normalized,role,tenantId:session.tenantId,active:true,passwordHash:hashPassword(password),createdAt:new Date().toISOString()};
