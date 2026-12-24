@@ -15,6 +15,20 @@ export default async function handler(req,res) {
   if (!collection || !id) return json(res,404,{error:'API route not found.'});
 
   try {
+    // Device-local controls are intentionally replaced by workspace
+    // authentication and Team roles in the cloud edition. Return explicit
+    // compatibility responses instead of a misleading generic 404.
+    if (collection === 'lock') {
+      if (id === 'staff' && req.method === 'GET') return json(res,200,{pinSet:false,staff:[]});
+      return json(res,409,{error:'The local application PIN is disabled in cloud workspaces. Use your Lekhveda sign-in and Team roles.'});
+    }
+    if (collection === 'phone-access') {
+      return json(res,403,{error:'Device pairing is not enabled for cloud workspaces. Sign in with a team account.'});
+    }
+    if (collection === 'profiles' && id === 'unlock' && req.method === 'POST') {
+      return json(res,409,{error:'Hidden-company PIN access is not enabled in cloud workspaces. Use Team roles to control workspace access.'});
+    }
+
     if (collection === 'saved-pdf' && id === 'cancel-mark' && req.method === 'POST') {
       return json(res,409,{error:'Saved-PDF folder operations are desktop-only. Download the invoice PDF from the browser instead.'});
     }
