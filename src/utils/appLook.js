@@ -14,9 +14,10 @@
 // 4.3:1 against the dark page, which is where the default blue sits.
 
 export const APP_COLOUR_KEY = 'freegstbill_appColour';
-export const DEFAULT_COLOUR = '#6f2638';
+export const DEFAULT_COLOUR = '#6558e8';
 export const APP_COLOURS = [
-  { name: 'Lekhveda Burgundy', hex: DEFAULT_COLOUR },
+  { name: 'Bharcode Violet', hex: DEFAULT_COLOUR },
+  { name: 'Lekhveda Burgundy', hex: '#6f2638' },
   { name: 'Blue', hex: '#2563eb' },
   { name: 'Indigo', hex: '#4f46e5' },
   { name: 'Purple', hex: '#7c3aed' },
@@ -92,9 +93,9 @@ const css = (sel, vars) => `${sel}{${Object.entries(vars).map(([k, v]) => `${k}:
 export function getAppColour() {
   try {
     const v = localStorage.getItem(APP_COLOUR_KEY);
-    // The former default was blue and was persisted even when untouched.
-    // Migrate that legacy default to Lekhveda burgundy; explicit new choices remain intact.
-    if (String(v || '').toLowerCase() === '#2563eb') {
+    // Migrate the previous untouched defaults (blue and burgundy) to the
+    // Bharcode Control Centre violet. Explicit colours remain selectable.
+    if (['#2563eb', '#6f2638'].includes(String(v || '').toLowerCase())) {
       localStorage.setItem(APP_COLOUR_KEY, DEFAULT_COLOUR);
       return DEFAULT_COLOUR;
     }
