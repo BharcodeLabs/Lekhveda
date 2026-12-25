@@ -25,13 +25,14 @@ export default function AppFooter({ onOpenSupport }) {
         padding: '0.3rem 0.85rem', borderRadius: 999, background: 'var(--card-bg)', border: '1px solid var(--border)',
         backdropFilter: 'blur(12px)',
       }}>
-        <span>Lekhveda{version ? ` v${version}` : ''}</span>
+        <img className="app-footer-logo" src="/favicon.svg" alt="" aria-hidden="true" />
+        <span className="app-footer-name">Lekhveda{version ? ` v${version}` : ''}</span>
         <span aria-hidden="true">·</span>
-        <span style={link}>by Bharcode Labs</span>
+        <span className="app-footer-maker" style={link}>by Bharcode Labs</span>
         <span aria-hidden="true">·</span>
         <button type="button" onClick={onOpenSupport} title="Open the Support & About page"
           style={{ ...link, background: 'none', border: 0, padding: 0, font: 'inherit', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-          <Heart size={11} style={{ color: '#e11d48', fill: '#e11d48' }} /> Support
+          <Heart size={11} className="app-footer-heart" /> Support
         </button>
       </span>
     </footer>
