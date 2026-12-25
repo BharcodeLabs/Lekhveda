@@ -6311,7 +6311,7 @@ html[data-theme="dark"] .modal-content {border-color:rgba(224,199,157,.15);box-s
 .app-footer-name {font-weight:700;color:var(--text-primary);}
 .app-footer-maker {color:var(--text-secondary)!important;}
 .app-footer-heart {color:#a27b3e;fill:#a27b3e;}
-footer > span:has(.app-footer-logo) {gap:.55rem!important;padding:.38rem .9rem!important;border-color:rgba(177,138,76,.2)!important;box-shadow:0 6px 18px rgba(58,40,29,.045);}
+footer > .app-footer-strip {gap:.55rem!important;padding:.38rem .9rem!important;border-color:rgba(177,138,76,.2)!important;box-shadow:0 6px 18px rgba(58,40,29,.045);}
 @media(max-width:768px) {
   .main-content {padding:1rem .75rem 1.5rem;}
   .app-topbar {min-height:58px;border-radius:14px;}
