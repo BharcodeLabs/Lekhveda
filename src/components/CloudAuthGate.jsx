@@ -231,7 +231,7 @@ export default function CloudAuthGate({ children }) {
   }
 
   if (!enabled || status === 'local') return children;
-  if (status === 'checking') return <div style={shell}><div style={card}><div style={{display:'flex',alignItems:'center',gap:12}}><img src="/favicon.svg" alt="" width="46" height="46" style={{borderRadius:14,boxShadow:"0 8px 22px #32131b22"}}/><div><div style={{fontSize:10,letterSpacing:2,color:"#6558e8",fontWeight:800}}>BUSINESS WORKSPACE</div><h1 style={{margin:'2px 0 0',font:'700 27px Poppins,Inter,sans-serif',color:'#17223b'}}>Lekhveda</h1></div></div><p style={{color:'#78839b'}}>Securing your workspace…</p></div></div>;
+  if (status === 'checking') return <div style={shell}><div style={card}><div style={{display:'flex',alignItems:'center',gap:12}}><img src="/favicon.svg" alt="" width="46" height="46" style={{borderRadius:14,boxShadow:"0 8px 22px #46588c22"}}/><div><div style={{fontSize:10,letterSpacing:2,color:"#6558e8",fontWeight:800}}>BUSINESS WORKSPACE</div><h1 style={{margin:'2px 0 0',font:'700 27px Poppins,Inter,sans-serif',color:'#17223b'}}>Lekhveda</h1></div></div><p style={{color:'#78839b'}}>Securing your workspace…</p></div></div>;
 
   if (status === 'authenticated') {
     const canManage = ['Owner','Admin'].includes(user?.role);
@@ -248,7 +248,7 @@ export default function CloudAuthGate({ children }) {
       const ownerAction = {...subtle,padding:'8px 10px',fontSize:12};
       return <main className="lekhveda-control-centre lekhveda-owner-centre" style={{minHeight:'100vh',background:'radial-gradient(ellipse at 12% 0%,rgba(190,211,255,.48),transparent 36%),radial-gradient(ellipse at 92% 18%,rgba(224,207,255,.4),transparent 32%),linear-gradient(145deg,#f8faff,#f3f6ff 52%,#f9f7ff)',color:'#17223b',fontFamily:'Poppins,Inter,system-ui,sans-serif',padding:'24px clamp(14px,3vw,42px) 50px'}}>
         <header style={{maxWidth:1440,margin:'0 auto 26px',display:'flex',justifyContent:'space-between',alignItems:'center',gap:16,flexWrap:'wrap'}}>
-          <div style={{display:'flex',alignItems:'center',gap:13}}><img src="/favicon.svg" alt="Lekhveda" width="48" height="48" style={{borderRadius:15,boxShadow:'0 8px 22px #32131b22'}}/><div><div style={{fontSize:10,letterSpacing:2.5,color:'#6558e8',fontWeight:800}}>LEKHVEDA · PLATFORM</div><h1 style={{margin:'3px 0 0',font:'700 25px Poppins,Inter,sans-serif',letterSpacing:-.5}}>Owner Control Centre</h1></div></div>
+          <div style={{display:'flex',alignItems:'center',gap:13}}><img src="/favicon.svg" alt="Lekhveda" width="48" height="48" style={{borderRadius:15,boxShadow:'0 8px 22px #46588c22'}}/><div><div style={{fontSize:10,letterSpacing:2.5,color:'#6558e8',fontWeight:800}}>LEKHVEDA · PLATFORM</div><h1 style={{margin:'3px 0 0',font:'700 25px Poppins,Inter,sans-serif',letterSpacing:-.5}}>Owner Control Centre</h1></div></div>
           <div style={{display:'flex',alignItems:'center',gap:9,flexWrap:'wrap'}}><span style={{fontSize:12,color:'#78839b',padding:'8px 11px',background:'rgba(255,255,255,.72)',border:'1px solid rgba(148,163,184,.22)',borderRadius:999}}>{user.email} · Global Owner</span><button onClick={()=>{setBusinessError('');setBusinessOpen(true);}} style={primary}>＋ Create tenant</button><button onClick={async()=>{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});setUser(null);delete document.documentElement.dataset.cloudRole;setStatus('login');}} style={subtle}>Sign out</button></div>
         </header>
         <section style={{maxWidth:1440,margin:'0 auto'}}>
@@ -304,7 +304,7 @@ export default function CloudAuthGate({ children }) {
       </main>;
     }
     return <>
-      <div className="lekhveda-cloud-toolbar" style={{position:'fixed',zIndex:10000,right:16,top:16,display:'flex',gap:8,alignItems:'center',background:'rgba(255,248,244,.84)',border:'1px solid rgba(148,163,184,.22)',borderRadius:999,padding:'7px 10px 7px 14px',boxShadow:'0 4px 20px #32131b18',fontSize:12,color:'#58313a'}}>
+      <div className="lekhveda-cloud-toolbar" style={{position:'fixed',zIndex:10000,right:16,top:16,display:'flex',gap:8,alignItems:'center',background:'rgba(255,255,255,.76)',border:'1px solid rgba(148,163,184,.22)',borderRadius:999,padding:'7px 10px 7px 14px',boxShadow:'0 4px 20px #46588c18',fontSize:12,color:'#44506b'}}>
         <span>{user?.name || user?.email} · {user?.role === 'Admin' ? 'Business Admin' : user?.role}</span>
         {businesses.length > 0 && <select aria-label="Active business workspace" value={user?.tenantId || 'default'} disabled={businessBusy || user?.role !== 'Owner'} onChange={e=>selectBusiness(e.target.value,user?.role==='Owner')} style={{...field,width:'auto',maxWidth:190,padding:'8px 10px',fontSize:12}}>
           {businesses.filter(item=>item.active !== false).map(item=><option key={item.id} value={item.id}>{item.name}{item.id!=='default'?` · ${item.id.slice(-6)}`:''}</option>)}
@@ -313,10 +313,10 @@ export default function CloudAuthGate({ children }) {
         {canManage && <button onClick={openTeam} style={subtle}>Team</button>}
         <button onClick={async()=>{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});setUser(null);delete document.documentElement.dataset.cloudRole;setStatus('login');}} style={primary}>Sign out</button>
       </div>
-      {businessOpen && user?.role === 'Owner' && <div role="dialog" aria-modal="true" aria-label="Create business workspace" style={{position:'fixed',inset:0,zIndex:10002,background:'#21131788',display:'grid',placeItems:'center',padding:16}}>
-        <section style={{width:'min(100%,480px)',background:'rgba(255,248,244,.94)',border:'1px solid rgba(255,255,255,.7)',borderRadius:24,padding:26,boxShadow:'0 24px 90px #1d0e1466',backdropFilter:'blur(28px)',color:'#17223b'}}>
+      {businessOpen && user?.role === 'Owner' && <div role="dialog" aria-modal="true" aria-label="Create business workspace" style={{position:'fixed',inset:0,zIndex:10002,background:'rgba(23,34,59,.36)',display:'grid',placeItems:'center',padding:16}}>
+        <section style={{width:'min(100%,480px)',background:'rgba(255,255,255,.92)',border:'1px solid rgba(255,255,255,.9)',borderRadius:24,padding:26,boxShadow:'0 24px 90px #46588c66',backdropFilter:'blur(28px)',color:'#17223b'}}>
           <div style={{fontSize:10,letterSpacing:2,color:'#6558e8',fontWeight:800}}>OWNER CONTROL</div>
-          <h2 style={{margin:'6px 0 8px',font:'600 25px Georgia,serif'}}>Create a business</h2>
+          <h2 style={{margin:'6px 0 8px',font:'700 22px Poppins,Inter,sans-serif'}}>Create a business</h2>
           <p style={{fontSize:13,color:'#78839b',marginBottom:18}}>Create an isolated customer tenant and assign its rental. Access stays locked for customer accounts until you verify the manual payment.</p>
           <form onSubmit={createBusiness} style={{display:'grid',gap:12}}>
             <input aria-label="Business name" placeholder="Business name" style={field} value={newBusinessName} onChange={e=>setNewBusinessName(e.target.value)} minLength={2} maxLength={100} required/>
@@ -333,8 +333,8 @@ export default function CloudAuthGate({ children }) {
           </form>
         </section>
       </div>}
-      {businessManageOpen && user?.role === 'Owner' && <div role="dialog" aria-modal="true" aria-label="Manage businesses" style={{position:'fixed',inset:0,zIndex:10001,background:'#21131788',display:'grid',placeItems:'center',padding:16}}>
-        <section style={{width:'min(100%,620px)',maxHeight:'90vh',overflowY:'auto',background:'rgba(255,248,244,.94)',border:'1px solid rgba(255,255,255,.7)',borderRadius:22,padding:24,boxShadow:'0 24px 90px #1d0e1466',backdropFilter:'blur(24px)',color:'#17223b'}}>
+      {businessManageOpen && user?.role === 'Owner' && <div role="dialog" aria-modal="true" aria-label="Manage businesses" style={{position:'fixed',inset:0,zIndex:10001,background:'rgba(23,34,59,.36)',display:'grid',placeItems:'center',padding:16}}>
+        <section style={{width:'min(100%,620px)',maxHeight:'90vh',overflowY:'auto',background:'rgba(255,255,255,.92)',border:'1px solid rgba(255,255,255,.9)',borderRadius:22,padding:24,boxShadow:'0 24px 90px #46588c66',backdropFilter:'blur(24px)',color:'#17223b'}}>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12}}>
             <div><div style={{fontSize:11,letterSpacing:2,color:'#6558e8',fontWeight:700}}>OWNER CONTROL</div><h2 style={{margin:'5px 0 0',fontSize:24}}>Manage businesses</h2></div>
             <button onClick={()=>setBusinessManageOpen(false)} style={subtle}>Close</button>
@@ -353,8 +353,8 @@ export default function CloudAuthGate({ children }) {
           {businessError && <p role="alert" style={{color:'#a52d38',fontSize:13,marginTop:12}}>{businessError}</p>}
         </section>
       </div>}
-      {teamOpen && canManage && <div role="dialog" aria-modal="true" aria-label="Manage team" style={{position:'fixed',inset:0,zIndex:10001,background:'#21131788',display:'grid',placeItems:'center',padding:16}}>
-        <section style={{width:'min(100%,680px)',maxHeight:'90vh',overflowY:'auto',background:'rgba(255,255,255,.92)',border:'1px solid rgba(255,255,255,.9)',borderRadius:22,padding:24,boxShadow:'0 24px 90px #1d0e1466',backdropFilter:'blur(24px)',color:'#17223b'}}>
+      {teamOpen && canManage && <div role="dialog" aria-modal="true" aria-label="Manage team" style={{position:'fixed',inset:0,zIndex:10001,background:'rgba(23,34,59,.36)',display:'grid',placeItems:'center',padding:16}}>
+        <section style={{width:'min(100%,680px)',maxHeight:'90vh',overflowY:'auto',background:'rgba(255,255,255,.92)',border:'1px solid rgba(255,255,255,.9)',borderRadius:22,padding:24,boxShadow:'0 24px 90px #46588c66',backdropFilter:'blur(24px)',color:'#17223b'}}>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12}}>
             <div><div style={{fontSize:11,letterSpacing:2,color:'#6558e8',fontWeight:700}}>WORKSPACE ACCESS</div><h2 style={{margin:'5px 0 0',fontSize:24}}>Manage team</h2></div>
             <button onClick={()=>setTeamOpen(false)} style={subtle}>Close</button>
@@ -388,13 +388,13 @@ export default function CloudAuthGate({ children }) {
           <p style={{fontSize:11,color:'#78839b',marginTop:18}}>Owner can add Business Admin, Staff and Viewer. Business Admin can add Staff and Viewer. Share the temporary password through a separate secure channel; never commit it to source control.</p>
         </section>
       </div>}
-      {businessError && !businessOpen && <div role="alert" style={{position:'fixed',zIndex:10003,top:76,right:18,maxWidth:320,background:'#fff1f0',border:'1px solid #f3c5c1',color:'#8b2630',padding:'10px 14px',borderRadius:12,fontSize:12,boxShadow:'0 8px 30px #32131b18'}}>{businessError}</div>}
+      {businessError && !businessOpen && <div role="alert" style={{position:'fixed',zIndex:10003,top:76,right:18,maxWidth:320,background:'#fff1f0',border:'1px solid #f3c5c1',color:'#8b2630',padding:'10px 14px',borderRadius:12,fontSize:12,boxShadow:'0 8px 30px #46588c18'}}>{businessError}</div>}
       {children}
     </>;
   }
 
   return <main className="lekhveda-control-centre lekhveda-auth-screen" style={shell}><section style={card}>
-    <div style={{display:'flex',alignItems:'center',gap:13,marginBottom:10}}><img src="/favicon.svg" alt="" width="52" height="52" style={{borderRadius:16,boxShadow:"0 8px 22px #32131b22"}}/><div><div style={{fontSize:10,letterSpacing:2,color:"#6558e8",fontWeight:800}}>BUSINESS WORKSPACE</div><h1 style={{font:'700 30px Poppins,Inter,sans-serif',margin:'2px 0 0',letterSpacing:-1,color:'#17223b'}}>Lekhveda</h1></div></div>
+    <div style={{display:'flex',alignItems:'center',gap:13,marginBottom:10}}><img src="/favicon.svg" alt="" width="52" height="52" style={{borderRadius:16,boxShadow:"0 8px 22px #46588c22"}}/><div><div style={{fontSize:10,letterSpacing:2,color:"#6558e8",fontWeight:800}}>BUSINESS WORKSPACE</div><h1 style={{font:'700 30px Poppins,Inter,sans-serif',margin:'2px 0 0',letterSpacing:-1,color:'#17223b'}}>Lekhveda</h1></div></div>
     <p style={{margin:'0 0 26px',color:'#78839b'}}>Sign in to your business workspace.</p>
     <form onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email,password})});const data=await r.json();if(!r.ok)throw new Error(data.error || 'Sign in failed.');setUser(data.user);setOwnerConsole(data.user?.role === 'Owner' && new URLSearchParams(window.location.search).get('workspace') !== '1');document.documentElement.dataset.cloudRole=data.user?.role || '';setStatus('authenticated');try{await loadBusinesses();}catch{ /* login remains valid if the workspace list needs a retry */ }}catch(err){setError(err.message || 'Unable to sign in.');}finally{setBusy(false);}}}>
       <label style={{display:'block',fontSize:13,fontWeight:600,marginBottom:7}}>Email address</label>
