@@ -34,9 +34,10 @@ jobs:
           node --check 'api/[collection]/[id].js'
           node --check 'api/[collection]/[id]/[action].js'
           node --check api/health.js
-          node --check api/version.js
-          node --check api/changelog.js
           node --check scripts/make-owner-password-hash.mjs
+          node --check scripts/health-test.mjs
+      - name: Test cloud health and restricted-pilot status
+        run: node scripts/health-test.mjs
       - name: Run unit and regression tests
         run: npm run test:unit
       - name: Lint source
