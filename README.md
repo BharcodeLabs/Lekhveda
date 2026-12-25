@@ -4,22 +4,24 @@
 
 Lekhveda is a business management workspace maintained by Bharcode Labs. It brings GST invoicing, accounting workflows, inventory, purchases, expenses, reporting and team access together in one desktop-style interface.
 
-## Project status
+## Current release status
 
-**Migration in progress — do not use for live accounting records.**
+**Restricted cloud pilot — test data only. Not approved for live accounting or paid customer use.**
 
-- [x] DiceCodes React/Vite application imported.
-- [x] Lekhveda branding and MIT licence attribution retained.
-- [x] Vercel static frontend configuration.
-- [x] Initial serverless authentication and role-based access layer.
-- [x] Private GitHub repository storage adapter.
-- [x] Basic billing-record CRUD compatibility routes.
-- [ ] Complete migration of every legacy Express endpoint.
-- [ ] Full role/permission mapping for every screen and action.
-- [ ] End-to-end multi-user, tenant-isolation, backup and restore tests.
-- [ ] Production deployment verification.
+The frontend, cloud authentication layer, tenant management and selected cloud data APIs are deployed on Vercel. The current storage adapter uses private GitHub JSON files. This is suitable only for controlled demonstrations and low-volume testing; it is not a transactional database.
 
-## Target architecture
+- [x] React/Vite application and Lekhveda branding.
+- [x] Vercel static frontend and serverless API deployment.
+- [x] Signed HTTP-only session authentication and PBKDF2 password hashes.
+- [x] Private GitHub repository storage adapter with optimistic SHA conflict detection.
+- [x] Platform Owner tenant provisioning, rental status, manual payment verification, suspend, archive and restore controls.
+- [x] Automated API syntax, regression, lint and frontend build checks in GitHub Actions.
+- [ ] Full migration of every legacy desktop/Express feature to cloud APIs.
+- [ ] Complete role/permission coverage and end-to-end tenant-isolation verification.
+- [ ] Atomic backup/restore, concurrency and recovery validation.
+- [ ] Independent security review and production accounting validation.
+
+## Architecture
 
 | Layer | Technology |
 |---|---|
@@ -30,17 +32,22 @@ Lekhveda is a business management workspace maintained by Bharcode Labs. It brin
 | Authentication | Signed HTTP-only session cookie |
 | Password hashing | PBKDF2-SHA256 |
 | Database | None |
-| Supabase | Not used |
 
 The GitHub data repository must remain private. Its access token is a server-side Vercel environment variable and must never be exposed to browser code.
 
-## Lekhveda workspace capabilities
+## Workspace capabilities
 
-Lekhveda includes GST invoices, quotations, credit notes, delivery challans, CGST/SGST/IGST calculations, clients, products, purchases, inventory, expenses, receipts, recurring billing, GST return exports and reports. Some desktop-first capabilities still need cloud equivalents and verification.
+The inherited application includes GST invoices, quotations, credit notes, delivery challans, CGST/SGST/IGST calculations, clients, products, purchases, inventory, expenses, receipts, recurring billing, GST return exports and reports. The cloud deployment does not yet provide complete parity for every desktop feature. Use only the workflows explicitly verified in the current cloud build and test data.
+
+## Owner Control Centre
+
+The global Platform Owner can create customer tenants, assign rental terms, record manually verified payments, suspend rentals, archive/restore tenants, search/filter tenant records and open a customer workspace. Business Admins manage their own workspace team within the supported role limits.
+
+Manual payment verification is an administrative record only. It does not connect to a bank, UPI provider or payment gateway and does not independently confirm that money was received.
 
 ## Deployment
 
-Follow [Vercel deployment instructions](docs/VERCEL_DEPLOYMENT.md) and review the [cloud architecture and limitations](docs/LEKHVEDA_CLOUD_ARCHITECTURE.md).
+Follow docs/VERCEL_DEPLOYMENT.md and review docs/LEKHVEDA_CLOUD_ARCHITECTURE.md.
 
 Required Vercel environment variables:
 - LEKHVEDA_DATA_REPO
@@ -49,12 +56,14 @@ Required Vercel environment variables:
 - LEKHVEDA_OWNER_EMAIL
 - LEKHVEDA_OWNER_PASSWORD_HASH
 
-Generate the owner password hash locally with:
-`node scripts/make-owner-password-hash.mjs`
+Generate the Owner password hash locally with:
+node scripts/make-owner-password-hash.mjs
+
+The GET /api/health endpoint verifies basic configuration and private-repository reachability. It deliberately reports productionReady=false and accountingDataAllowed=false while the restricted-pilot limitations remain.
 
 ## Storage and accounting warning
 
-A private GitHub repository is versioned file storage, **not** a transactional database. Simultaneous writes may conflict, API limits apply, and deleted information may remain in Git history. The current adapter is intended for development and low-volume testing only. Do not store live customer, GST, bank, or accounting data until the remaining API migration, authorization, concurrency, backup and restore tests are complete.
+A private GitHub repository is versioned file storage, **not** a transactional database. Simultaneous writes may conflict, API limits apply, and deleted information may remain in Git history. Some backup/import operations are not atomic and some cloud features are not fully migrated. Do not store live customer, GST, bank, payroll or statutory accounting data. Do not sell or rent the current cloud build as production-ready accounting software.
 
 ## Upstream attribution and licence
 
