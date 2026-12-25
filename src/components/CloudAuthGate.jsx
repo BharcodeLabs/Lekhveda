@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { LogOut } from 'lucide-react';
+import { Building2, Users, LogOut } from 'lucide-react';
 
 const shell = { minHeight:'100vh', display:'grid', placeItems:'center', padding:24, background:'radial-gradient(ellipse at 12% 0%,rgba(190,211,255,.52),transparent 36%),radial-gradient(ellipse at 92% 18%,rgba(224,207,255,.45),transparent 32%),linear-gradient(145deg,#f8faff,#f3f6ff 52%,#f9f7ff)', color:'#17223b', fontFamily:'Poppins,Inter,system-ui,sans-serif' };
 const card = { width:'min(100%, 420px)', background:'rgba(255,255,255,.76)', border:'1px solid rgba(255,255,255,.86)', borderRadius:26, padding:34, boxShadow:'0 18px 55px rgba(70,88,140,.1),inset 0 1px 0 rgba(255,255,255,.9)', backdropFilter:'blur(22px)' };
