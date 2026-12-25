@@ -20,7 +20,7 @@ export default function AppFooter({ onOpenSupport }) {
       marginTop: 'auto', paddingTop: '1.5rem',
       textAlign: 'center', fontSize: '0.72rem', color: 'var(--text-muted)',
     }}>
-      <span style={{
+      <span className="app-footer-strip" style={{
         display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap', justifyContent: 'center',
         padding: '0.3rem 0.85rem', borderRadius: 999, background: 'var(--card-bg)', border: '1px solid var(--border)',
         backdropFilter: 'blur(12px)',
