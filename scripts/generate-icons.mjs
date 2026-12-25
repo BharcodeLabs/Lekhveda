@@ -44,7 +44,7 @@ async function renderPng(size, purpose) {
     const innerPng = await sharp(svgBuffer).resize(inner, inner).png().toBuffer();
     const gap = Math.round((size - inner) / 2);
     return sharp({
-      create: { width: size, height: size, channels: 4, background: '#351522' },
+      create: { width: size, height: size, channels: 4, background: '#111b30' },
     })
       .composite([{ input: innerPng, top: gap, left: gap }])
       .png()
@@ -101,19 +101,20 @@ const ICO_SMALL = [16, 20, 24, 32, 48];   // simplified mark
 const ICO_LARGE = [64, 128, 256];         // full mark
 const ICO_OUT = path.join(ROOT, 'release-templates', '_system-scripts', 'app-icon.ico');
 
-// The same burgundy-and-gold monogram, nothing that cannot survive being six
-// pixels tall. Kept beside favicon.svg rather than replacing it: the web app
+// The same slate-and-indigo Lekhveda monogram, simplified to remain crisp
+// at small Windows shell sizes. Kept beside favicon.svg rather than replacing it: the web app
 // is never rendered at 16px.
 const SIMPLE_SVG = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <defs>
-    <linearGradient id="bg" x1="12" y1="8" x2="116" y2="122"><stop stop-color="#59303D"/><stop offset=".55" stop-color="#321D27"/><stop offset="1" stop-color="#21141C"/></linearGradient>
-    <linearGradient id="gold" x1="30" y1="24" x2="100" y2="105"><stop stop-color="#F4E6C9"/><stop offset=".52" stop-color="#D7B77D"/><stop offset="1" stop-color="#A77B43"/></linearGradient>
+    <linearGradient id="bg" x1="12" y1="8" x2="116" y2="122"><stop stop-color="#8178FF"/><stop offset=".52" stop-color="#6558E8"/><stop offset="1" stop-color="#4338B8"/></linearGradient>
+    <linearGradient id="glyph" x1="34" y1="28" x2="94" y2="100"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE0FF"/></linearGradient>
   </defs>
-  <rect x="3" y="3" width="122" height="122" rx="34" fill="url(#bg)"/>
-  <rect x="4" y="4" width="120" height="120" rx="33" stroke="#EAD6B2" stroke-opacity=".34" stroke-width="1.5"/>
-  <path d="M39 30V91H88" stroke="url(#gold)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M39 60H72L89 43" stroke="url(#gold)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="91" cy="43" r="4" fill="#F4E6C9"/>
+  <rect x="3" y="3" width="122" height="122" rx="34" fill="#111B30"/>
+  <rect x="4" y="4" width="120" height="120" rx="33" fill="url(#bg)"/>
+  <rect x="4" y="4" width="120" height="120" rx="33" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="1.5"/>
+  <path d="M37 31V94H91" stroke="url(#glyph)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M37 61H70L88 43" stroke="url(#glyph)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="91" cy="40" r="4" fill="#FFFFFF"/>
 </svg>`);
 
 // An uncompressed icon image: a BITMAPINFOHEADER whose height is doubled
