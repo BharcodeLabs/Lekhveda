@@ -1,15 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <defs>
-    <linearGradient id="bg" x1="12" y1="8" x2="116" y2="122" gradientUnits="userSpaceOnUse"><stop stop-color="#59303D"/><stop offset=".55" stop-color="#321D27"/><stop offset="1" stop-color="#21141C"/></linearGradient>
-    <linearGradient id="gold" x1="30" y1="24" x2="100" y2="105" gradientUnits="userSpaceOnUse"><stop stop-color="#F4E6C9"/><stop offset=".52" stop-color="#D7B77D"/><stop offset="1" stop-color="#A77B43"/></linearGradient>
-    <linearGradient id="shine" x1="22" y1="15" x2="104" y2="113" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF" stop-opacity=".22"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="brand" x1="14" y1="8" x2="116" y2="122" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8178FF"/><stop offset=".52" stop-color="#6558E8"/><stop offset="1" stop-color="#4338B8"/>
+    </linearGradient>
+    <linearGradient id="glyph" x1="34" y1="28" x2="94" y2="100" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE0FF"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="20" y1="12" x2="105" y2="114" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".24"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="20" y="18" width="88" height="96" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="2.2"/>
+    </filter>
   </defs>
-  <rect x="3" y="3" width="122" height="122" rx="34" fill="url(#bg)"/>
-  <rect x="4" y="4" width="120" height="120" rx="33" stroke="#EAD6B2" stroke-opacity=".34" stroke-width="1.5"/>
+  <rect x="3" y="3" width="122" height="122" rx="34" fill="#111B30"/>
+  <rect x="4" y="4" width="120" height="120" rx="33" fill="url(#brand)"/>
+  <rect x="4" y="4" width="120" height="120" rx="33" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="1.5"/>
+  <path d="M12 37C24 13 48 7 72 10" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="9" stroke-linecap="round"/>
   <rect x="11" y="11" width="106" height="106" rx="28" fill="url(#shine)"/>
-  <path d="M39 30V91H88" stroke="url(#gold)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M39 60H72" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
-  <path d="M72 60L89 43" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
-  <path d="M77 91H94" stroke="#EAD6B2" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="91" cy="43" r="4" fill="#F4E6C9"/>
+  <path d="M37 31V94H91" stroke="#302B83" stroke-opacity=".45" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" filter="url(#shadow)"/>
+  <path d="M37 31V94H91" stroke="url(#glyph)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M37 61H70" stroke="url(#glyph)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M70 61L88 43" stroke="url(#glyph)" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="91" cy="40" r="7" fill="#FFFFFF" fill-opacity=".18"/>
+  <circle cx="91" cy="40" r="4" fill="#FFFFFF"/>
+  <path d="M76 94H96" stroke="#C8C4FF" stroke-width="3.5" stroke-linecap="round"/>
 </svg>
