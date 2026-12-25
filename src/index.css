@@ -6321,3 +6321,16 @@ footer > .app-footer-strip {gap:.55rem!important;padding:.38rem .9rem!important;
   .stat-card,.btn,.nav-btn,.topbar-btn {transition:none;}
   .stat-card:hover,.btn:hover {transform:none;}
 }
+
+/* The auth and Owner surfaces had legacy high-specificity violet backgrounds. */
+.lekhveda-auth-screen,.lekhveda-owner-centre {
+  background:radial-gradient(ellipse at 12% 0%,rgba(226,207,169,.26),transparent 36%),radial-gradient(ellipse at 92% 18%,rgba(220,199,174,.2),transparent 32%),linear-gradient(145deg,#faf8f3,#f4f0e8 52%,#fbf8f1) !important;
+}
+.lekhveda-auth-screen > section {
+  border-color:rgba(255,255,255,.9) !important;
+  background:rgba(255,255,255,.84) !important;
+  box-shadow:0 18px 52px rgba(87,66,46,.1),inset 0 1px 0 rgba(255,255,255,.92) !important;
+}
+html[data-theme="dark"] .lekhveda-auth-screen,html[data-theme="dark"] .lekhveda-owner-centre {
+  background:radial-gradient(ellipse at 12% 0%,rgba(125,87,50,.12),transparent 36%),linear-gradient(145deg,#171316,#21191d 58%,#1b1717) !important;
+}
