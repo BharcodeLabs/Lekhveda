@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
-import { PanelLeftOpen, PanelLeftClose, Home, FileText, Settings, Plus, Users, Package, Sparkles, BarChart3, Wallet, RefreshCw, Receipt, BookOpen, Moon, Sun, Download, X, ShoppingCart, ChevronDown, Building2, Pencil, Search, Command, Bell, Calculator, Menu, Heart, Banknote, Truck, Contact, Wrench, Bug, Store } from 'lucide-react';
+import { PanelLeftOpen, PanelLeftClose, Home, FileText, Settings, Plus, Users, Package, BarChart3, Wallet, RefreshCw, Receipt, BookOpen, Moon, Sun, Download, X, ShoppingCart, ChevronDown, Building2, Pencil, Search, Command, Bell, Calculator, Menu, Heart, Banknote, Truck, Contact, Wrench, Bug, Store } from 'lucide-react';
 import { getAllProfilesWithHidden, getProfile, switchBusiness, getEnabledModules, getMenuOrder, getMenuHidden, getMenuDots, onMenuChanged, getAllBills, getAllProducts, getAllRecurring, getStockAlertSettings, runUpdateNow, getLockStatus, visibleProfiles, hasHiddenProfiles, openHiddenCompanies, isOpenedHidden, DATA_SAVED_EVENT, getBusinessType, setEnabledModules } from './store';
 import { counterSwitchPatch, isCounterType } from './utils/counter'; // v1.10.90 (#288 counter)
 import { slimSavedPictures } from './utils/slimPictures'; // v1.10.90 (ERR-122)
@@ -1159,11 +1159,11 @@ function App() {
       </div>
       {navOpen && <div className="sidebar-backdrop" onClick={() => setNavOpen(false)} aria-hidden="true" />}
       <div className={`sidebar${navOpen ? ' sidebar-open' : ''}`} onClick={closeNavAfterPick}>
-        <div className="sidebar-brand sidebar-brand-bharcode">
-          <div className="sidebar-logo sidebar-logo-bharcode" aria-hidden="true"><Sparkles size={20} strokeWidth={2.1} /></div>
+        <div className="sidebar-brand sidebar-brand-lekhveda">
+          <div className="sidebar-logo sidebar-logo-lekhveda"><img src="/favicon.svg" alt="" aria-hidden="true" /></div>
           <div className="sidebar-brand-text">
-            <h2 className="sidebar-title" title="Bharcode Labs">bharcode<span className="sidebar-brand-dot">.</span></h2>
-            <p className="sidebar-subtitle">LEKHVEDA WORKSPACE</p>
+            <h2 className="sidebar-title" title="Lekhveda">Lekhveda</h2>
+            <p className="sidebar-subtitle">BY BHARCODE LABS</p>
           </div>
           {/* v1.10.87 (maintainer) - collapse the menu to icons, or open it
               again (it no longer pops open on hover). Ctrl+B does the same. */}
