@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, LogOut } from 'react';
+import { createPortal } from 'react-dom';
 
 const shell = { minHeight:'100vh', display:'grid', placeItems:'center', padding:24, background:'radial-gradient(ellipse at 12% 0%,rgba(190,211,255,.52),transparent 36%),radial-gradient(ellipse at 92% 18%,rgba(224,207,255,.45),transparent 32%),linear-gradient(145deg,#f8faff,#f3f6ff 52%,#f9f7ff)', color:'#17223b', fontFamily:'Poppins,Inter,system-ui,sans-serif' };
 const card = { width:'min(100%, 420px)', background:'rgba(255,255,255,.76)', border:'1px solid rgba(255,255,255,.86)', borderRadius:26, padding:34, boxShadow:'0 18px 55px rgba(70,88,140,.1),inset 0 1px 0 rgba(255,255,255,.9)', backdropFilter:'blur(22px)' };
@@ -33,6 +34,14 @@ export default function CloudAuthGate({ children }) {
   const [newBusinessDays,setNewBusinessDays] = useState('30');
   const [businessError,setBusinessError] = useState('');
   const [businessBusy,setBusinessBusy] = useState(false);
+  const [sidebarHost,setSidebarHost] = useState(null);
+
+  useEffect(() => {
+    if (status !== 'authenticated') { setSidebarHost(null); return; }
+    const host = document.querySelector('.sidebar');
+    if (host) setSidebarHost(host);
+    return () => setSidebarHost(null);
+  }, [status, ownerConsole]);
 
   const loadBusinesses = useCallback(async () => {
     const response = await fetch('/api/businesses',{credentials:'same-origin',cache:'no-store'});
@@ -304,15 +313,21 @@ export default function CloudAuthGate({ children }) {
       </main>;
     }
     return <>
-      <div className="lekhveda-cloud-toolbar" style={{position:'fixed',zIndex:10000,right:16,top:16,display:'flex',gap:8,alignItems:'center',background:'rgba(255,255,255,.76)',border:'1px solid rgba(148,163,184,.22)',borderRadius:999,padding:'7px 10px 7px 14px',boxShadow:'0 4px 20px #46588c18',fontSize:12,color:'#44506b'}}>
-        <span>{user?.name || user?.email} · {user?.role === 'Admin' ? 'Business Admin' : user?.role}</span>
-        {businesses.length > 0 && <select aria-label="Active business workspace" value={user?.tenantId || 'default'} disabled={businessBusy || user?.role !== 'Owner'} onChange={e=>selectBusiness(e.target.value,user?.role==='Owner')} style={{...field,width:'auto',maxWidth:190,padding:'8px 10px',fontSize:12}}>
-          {businesses.filter(item=>item.active !== false).map(item=><option key={item.id} value={item.id}>{item.name}{item.id!=='default'?` · ${item.id.slice(-6)}`:''}</option>)}
-        </select>}
-        {user?.role === 'Owner' && <button onClick={()=>{setOwnerConsole(true);window.history.replaceState({},'',window.location.pathname);}} style={subtle}>Owner Control Centre</button>}
-        {canManage && <button onClick={openTeam} style={subtle}>Team</button>}
-        <button onClick={async()=>{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});setUser(null);delete document.documentElement.dataset.cloudRole;setStatus('login');}} style={primary}>Sign out</button>
-      </div>
+      {sidebarHost && createPortal(
+        <section className="lekhveda-cloud-sidebar" aria-label="Account and workspace">
+          <div className="lekhveda-cloud-user">
+            <span className="lekhveda-cloud-avatar" aria-hidden="true">{(user?.name || user?.email || "U").trim().charAt(0).toUpperCase()}</span>
+            <span className="lekhveda-cloud-user-meta"><strong>{user?.name || user?.email}</strong><small>{user?.role === "Admin" ? "Business Admin" : user?.role}</small></span>
+          </div>
+          {businesses.length > 0 && <label className="lekhveda-cloud-workspace"><span>WORKSPACE</span><select aria-label="Active business workspace" value={user?.tenantId || "default"} disabled={businessBusy || user?.role !== "Owner"} onChange={e=>selectBusiness(e.target.value,user?.role==="Owner")}>
+            {businesses.filter(item=>item.active !== false).map(item=><option key={item.id} value={item.id}>{item.name}{item.id!=="default" ? " · " + item.id.slice(-6) : ""}</option>)}
+          </select></label>}
+          {user?.role === "Owner" && <button className="lekhveda-cloud-side-action" onClick={()=>{setOwnerConsole(true);window.history.replaceState({}, "", window.location.pathname);}}><Building2 size={16}/> Owner Control Centre</button>}
+          {canManage && <button className="lekhveda-cloud-side-action" onClick={openTeam}><Users size={16}/> Team management</button>}
+          <button className="lekhveda-cloud-side-action lekhveda-cloud-signout" onClick={async()=>{await fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"});setUser(null);delete document.documentElement.dataset.cloudRole;setStatus("login");}}><LogOut size={16}/> Sign out</button>
+        </section>,
+        sidebarHost
+      )}
       {businessOpen && user?.role === 'Owner' && <div role="dialog" aria-modal="true" aria-label="Create business workspace" style={{position:'fixed',inset:0,zIndex:10002,background:'rgba(23,34,59,.36)',display:'grid',placeItems:'center',padding:16}}>
         <section style={{width:'min(100%,480px)',background:'rgba(255,255,255,.92)',border:'1px solid rgba(255,255,255,.9)',borderRadius:24,padding:26,boxShadow:'0 24px 90px #46588c66',backdropFilter:'blur(28px)',color:'#17223b'}}>
           <div style={{fontSize:10,letterSpacing:2,color:'#6558e8',fontWeight:800}}>OWNER CONTROL</div>
