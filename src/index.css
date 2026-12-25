@@ -6109,3 +6109,82 @@ body {
 @media(max-width:768px) {
   .lekhveda-cloud-sidebar {padding-bottom:18px}
 }
+
+
+/* Bharcode Control Centre design system — final application layer */
+:root {
+  color-scheme: light;
+  --primary:#6558e8 !important;
+  --primary-hover:#5146d8 !important;
+  --primary-rgb:101,88,232 !important;
+  --primary-light:rgba(101,88,232,.09) !important;
+  --primary-soft:#8b82f5 !important;
+  --primary-pale:#c9c5ff !important;
+  --bg:#f5f8ff !important;
+  --bg-primary:#f5f8ff !important;
+  --bg-secondary:#eef2fb !important;
+  --bg-tertiary:#e5eafb !important;
+  --card-bg:rgba(255,255,255,.78) !important;
+  --text:#17223b !important;
+  --text-primary:#17223b !important;
+  --text-secondary:#65718a !important;
+  --text-muted:#8792aa !important;
+  --border:rgba(148,163,184,.22) !important;
+  --border-color:rgba(148,163,184,.25) !important;
+  --glass-shadow:0 18px 55px rgba(70,88,140,.08),inset 0 1px 0 rgba(255,255,255,.8) !important;
+}
+[data-theme="dark"] {
+  color-scheme:dark;
+  --primary:#8b82f5 !important; --primary-hover:#a39cff !important;
+  --primary-rgb:139,130,245 !important; --primary-light:rgba(139,130,245,.14) !important;
+  --primary-soft:#b7b2ff !important; --primary-pale:#d5d2ff !important;
+  --bg:#11162a !important; --bg-primary:#11162a !important;
+  --bg-secondary:#1a223b !important; --bg-tertiary:#242e4b !important;
+  --card-bg:rgba(26,34,59,.88) !important;
+  --text:#eef1ff !important; --text-primary:#eef1ff !important;
+  --text-secondary:#b0bad2 !important; --text-muted:#8792ad !important;
+  --border:rgba(160,174,210,.15) !important; --border-color:rgba(160,174,210,.2) !important;
+}
+html,body,#root {min-height:100%;}
+body {font-family:Poppins,Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;color:var(--text) !important;background:radial-gradient(ellipse at 12% 0%,rgba(190,211,255,.52),transparent 36%),radial-gradient(ellipse at 92% 18%,rgba(224,207,255,.45),transparent 32%),linear-gradient(145deg,#f8faff,#f3f6ff 52%,#f9f7ff) !important;}
+[data-theme="dark"] body {background:radial-gradient(ellipse at 12% 0%,rgba(92,91,180,.18),transparent 36%),radial-gradient(ellipse at 92% 18%,rgba(101,88,232,.12),transparent 32%),linear-gradient(145deg,#11162a,#151b32 55%,#17172e) !important;}
+.app-layout {background:transparent !important;gap:0 !important;}
+.app-layout > .sidebar {background:rgba(250,251,255,.84) !important;color:var(--text) !important;border-right:1px solid rgba(148,163,184,.18) !important;box-shadow:8px 0 30px rgba(70,88,140,.045) !important;backdrop-filter:blur(24px) saturate(145%) !important;-webkit-backdrop-filter:blur(24px) saturate(145%) !important;}
+[data-theme="dark"] .app-layout > .sidebar {background:rgba(18,24,45,.92) !important;border-right-color:rgba(160,174,210,.14) !important;}
+.sidebar-brand {position:relative;display:flex;align-items:center;gap:12px !important;min-height:58px;margin:0 0 16px !important;padding:8px 4px 12px !important;border-bottom:1px solid rgba(148,163,184,.16);}
+.sidebar-logo-bharcode {display:grid !important;place-items:center !important;width:42px !important;height:42px !important;flex:0 0 42px !important;border-radius:14px !important;background:linear-gradient(135deg,#766cf0,#5d52d8) !important;color:#fff !important;box-shadow:0 7px 18px rgba(101,88,232,.22) !important;}
+.sidebar-brand-text {min-width:0 !important;display:flex !important;flex-direction:column !important;gap:2px !important;}
+.sidebar-title {font:700 17px/1.15 Poppins,Inter,sans-serif !important;letter-spacing:-.045em !important;color:#17223b !important;text-transform:lowercase !important;}
+.sidebar-brand-dot {color:#766cf0 !important;}
+.sidebar-subtitle {font:700 8px/1.4 Poppins,Inter,sans-serif !important;letter-spacing:.15em !important;color:#8792aa !important;}
+[data-theme="dark"] .sidebar-title {color:#eef1ff !important;}
+[data-theme="dark"] .sidebar-subtitle {color:#8792ad !important;}
+.sidebar-autohide-toggle {margin-left:auto !important;}
+.nav-group-label {font:700 9px/1.3 Poppins,Inter,sans-serif !important;letter-spacing:.15em !important;color:#8792aa !important;}
+.nav-btn {min-height:41px !important;border:1px solid transparent !important;border-radius:12px !important;color:var(--text-secondary) !important;transition:background .16s ease,color .16s ease,border-color .16s ease !important;}
+.nav-btn:hover {background:rgba(101,88,232,.07) !important;color:#6558e8 !important;border-color:rgba(101,88,232,.1) !important;}
+.nav-btn-active {color:#5d52d8 !important;background:linear-gradient(105deg,rgba(101,88,232,.14),rgba(101,88,232,.055)) !important;border-color:rgba(101,88,232,.15) !important;box-shadow:inset 3px 0 #6558e8 !important;}
+[data-theme="dark"] .nav-btn-active {color:#d5d2ff !important;background:linear-gradient(105deg,rgba(139,130,245,.2),rgba(139,130,245,.07)) !important;border-color:rgba(139,130,245,.18) !important;box-shadow:inset 3px 0 #8b82f5 !important;}
+.main-content {min-width:0 !important;background:radial-gradient(ellipse at 76% 0%,rgba(190,211,255,.14),transparent 35%) !important;padding:1.25rem clamp(1rem,2.3vw,2.2rem) 2.35rem !important;}
+.app-topbar {min-height:64px !important;border-radius:18px !important;border:1px solid rgba(255,255,255,.88) !important;background:rgba(255,255,255,.76) !important;box-shadow:0 10px 30px rgba(70,88,140,.075),inset 0 1px 0 rgba(255,255,255,.9) !important;backdrop-filter:blur(22px) saturate(150%) !important;}
+[data-theme="dark"] .app-topbar {background:rgba(26,34,59,.82) !important;border-color:rgba(160,174,210,.16) !important;}
+.page-title {color:var(--text-primary) !important;letter-spacing:-.04em !important;font-weight:750 !important;}
+.main-content :is(.stat-card,.glass-panel,.dashboard-card,.dash-card,.panel,.settings-card,.section-card,.welcome-card,.chart-card,.report-card,.list-card,.data-table-wrap,.surface-card) {border:1px solid rgba(255,255,255,.86) !important;border-radius:18px !important;background:rgba(255,255,255,.78) !important;box-shadow:0 12px 34px rgba(70,88,140,.065),inset 0 1px 0 rgba(255,255,255,.88) !important;backdrop-filter:blur(18px) saturate(140%) !important;}
+[data-theme="dark"] .main-content :is(.stat-card,.glass-panel,.dashboard-card,.dash-card,.panel,.settings-card,.section-card,.welcome-card,.chart-card,.report-card,.list-card,.data-table-wrap,.surface-card) {background:rgba(26,34,59,.82) !important;border-color:rgba(160,174,210,.15) !important;box-shadow:0 12px 34px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.035) !important;}
+.form-input,.search-input,.filter-select,.filter-date,select.form-input,textarea.form-input {min-height:40px !important;border-radius:11px !important;border:1px solid rgba(148,163,184,.26) !important;background:rgba(255,255,255,.88) !important;color:var(--text) !important;}
+[data-theme="dark"] .form-input,[data-theme="dark"] .search-input,[data-theme="dark"] .filter-select,[data-theme="dark"] .filter-date {background:rgba(255,255,255,.055) !important;border-color:rgba(160,174,210,.18) !important;color:var(--text) !important;}
+.form-input:focus,.search-input:focus,.filter-select:focus,.filter-date:focus {border-color:rgba(var(--primary-rgb),.58) !important;box-shadow:0 0 0 3px rgba(var(--primary-rgb),.11) !important;outline:0 !important;}
+.btn-primary,.btn-primary-full,.primary-btn {background:linear-gradient(135deg,#766cf0,#5d52d8) !important;border-color:rgba(101,88,232,.2) !important;color:#fff !important;box-shadow:0 6px 16px rgba(101,88,232,.2),inset 0 1px 0 rgba(255,255,255,.22) !important;}
+.btn-primary:hover:not(:disabled),.btn-primary-full:hover:not(:disabled),.primary-btn:hover:not(:disabled) {transform:translateY(-1px);box-shadow:0 9px 20px rgba(101,88,232,.24) !important;}
+.btn-secondary {background:rgba(255,255,255,.8) !important;border:1px solid rgba(148,163,184,.22) !important;color:var(--text-secondary) !important;border-radius:11px !important;}
+[data-theme="dark"] .btn-secondary {background:rgba(255,255,255,.055) !important;border-color:rgba(160,174,210,.17) !important;color:var(--text) !important;}
+.modal-content {border:1px solid rgba(255,255,255,.82) !important;border-radius:20px !important;box-shadow:0 22px 70px rgba(35,45,80,.18) !important;}
+[data-theme="dark"] .modal-content {border-color:rgba(160,174,210,.16) !important;box-shadow:0 22px 70px rgba(0,0,0,.38) !important;}
+.lekhveda-brand-lockup {display:flex;align-items:center;gap:13px;margin-bottom:18px;}
+.lekhveda-brand-lockup img {display:block;width:48px;height:48px;border-radius:15px;box-shadow:0 8px 22px rgba(70,88,140,.14);}
+.lekhveda-brand-wordmark {font:700 24px/1.1 Poppins,Inter,sans-serif;letter-spacing:-.055em;color:#17223b;text-transform:lowercase;}
+.lekhveda-brand-wordmark span {color:#766cf0;}
+.lekhveda-brand-caption {margin-top:4px;font:700 8px/1.4 Poppins,Inter,sans-serif;letter-spacing:.17em;color:#8792aa;}
+[data-theme="dark"] .lekhveda-brand-wordmark {color:#17223b;}
+@media(max-width:768px) {.main-content {padding:1rem .75rem 1.5rem !important;}.app-topbar {min-height:58px !important;border-radius:15px !important;}}
+@media(prefers-reduced-motion:reduce) {.stat-card,.btn,.nav-btn,.topbar-btn {transition:none !important;}.stat-card:hover,.btn:hover {transform:none !important;}}
