@@ -61,8 +61,8 @@ export default defineConfig({
         name: 'Lekhveda',
         short_name: 'Lekhveda',
         description: 'Lekhveda by Bharcode Labs — a unified GST billing, accounting and business management workspace.',
-        theme_color: '#2b1d24',
-        background_color: '#f7f4ee',
+        theme_color: '#0f172a',
+        background_color: '#f4f6fb',
         display: 'standalone',
         // display_override gives Edge / Chrome the option to render in a
         // tighter "Window Controls Overlay" mode (the title bar disappears,
