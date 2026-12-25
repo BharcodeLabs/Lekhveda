@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 
-const shell = { minHeight:'100vh', display:'grid', placeItems:'center', padding:24, background:'radial-gradient(circle at 15% 10%, rgba(191,151,112,.22), transparent 30%), radial-gradient(circle at 85% 90%, rgba(111,38,56,.24), transparent 34%), linear-gradient(135deg,#211019,#3b1928 58%,#1e1119)', color:'#f8faff', fontFamily:'Inter, system-ui, sans-serif' };
-const card = { width:'min(100%, 420px)', background:'rgba(255,255,255,.92)', border:'1px solid rgba(255,255,255,.55)', borderRadius:26, padding:34, boxShadow:'0 28px 90px rgba(0,0,0,.28)', backdropFilter:'blur(28px)' };
-const field = { width:'100%', boxSizing:'border-box', border:'1px solid #e4d9d4', borderRadius:12, padding:'13px 14px', fontSize:14, outlineColor:'#7b3442', background:'rgba(255,255,255,.82)', color:'#17223b' };
-const primary = { border:0, borderRadius:11, padding:'11px 15px', background:'linear-gradient(135deg,#5d52d8,#552031)', color:'#fff', fontWeight:700, cursor:'pointer' };
-const subtle = { border:'1px solid rgba(148,163,184,.22)', borderRadius:11, padding:'10px 13px', background:'rgba(255,255,255,.84)', color:'#5d52d8', fontWeight:600, cursor:'pointer' };
+const shell = { minHeight:'100vh', display:'grid', placeItems:'center', padding:24, background:'radial-gradient(ellipse at 12% 0%,rgba(190,211,255,.52),transparent 36%),radial-gradient(ellipse at 92% 18%,rgba(224,207,255,.45),transparent 32%),linear-gradient(145deg,#f8faff,#f3f6ff 52%,#f9f7ff)', color:'#17223b', fontFamily:'Poppins,Inter,system-ui,sans-serif' };
+const card = { width:'min(100%, 420px)', background:'rgba(255,255,255,.76)', border:'1px solid rgba(255,255,255,.86)', borderRadius:26, padding:34, boxShadow:'0 18px 55px rgba(70,88,140,.1),inset 0 1px 0 rgba(255,255,255,.9)', backdropFilter:'blur(22px)' };
+const field = { width:'100%', boxSizing:'border-box', border:'1px solid rgba(148,163,184,.28)', borderRadius:12, padding:'13px 14px', fontSize:14, outlineColor:'#6558e8', background:'rgba(255,255,255,.88)', color:'#17223b', fontFamily:'Poppins,Inter,system-ui,sans-serif' };
+const primary = { border:0, borderRadius:12, padding:'11px 15px', background:'linear-gradient(135deg,#766cf0,#5d52d8)', color:'#fff', fontWeight:700, cursor:'pointer', boxShadow:'0 7px 18px rgba(101,88,232,.2)' };
+const subtle = { border:'1px solid rgba(148,163,184,.25)', borderRadius:11, padding:'10px 13px', background:'rgba(255,255,255,.76)', color:'#5d52d8', fontWeight:600, cursor:'pointer' };
 
 export default function CloudAuthGate({ children }) {
   const enabled = import.meta.env.PROD;
