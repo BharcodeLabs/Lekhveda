@@ -6,7 +6,7 @@
 // App colour: the app's own accent (buttons, the open menu item, links, focus
 // rings, progress bars). Printed invoices and PDFs keep their own accent (Print
 // & PDF settings); index.css puts the default back inside the invoice sheet.
-// The default Lekhveda gold matches the original burgundy-and-gold product identity.
+// The default Lekhveda indigo matches the product's cool slate-and-glass visual system.
 // A choice is stored even when it is the default, so a browser that picked
 // the default is not given another's choice back from the data folder.
 // Any colour is shifted lighter or darker until white text on it stays
@@ -14,9 +14,9 @@
 // 4.3:1 against the dark page, which is where the default blue sits.
 
 export const APP_COLOUR_KEY = 'freegstbill_appColour';
-export const DEFAULT_COLOUR = '#8a652d';
+export const DEFAULT_COLOUR = '#6558e8';
 export const APP_COLOURS = [
-  { name: 'Lekhveda Gold', hex: DEFAULT_COLOUR },
+  { name: 'Lekhveda Indigo', hex: DEFAULT_COLOUR },
   { name: 'Burgundy', hex: '#6f2638' },
   { name: 'Blue', hex: '#2563eb' },
   { name: 'Indigo', hex: '#4f46e5' },
@@ -93,8 +93,8 @@ const css = (sel, vars) => `${sel}{${Object.entries(vars).map(([k, v]) => `${k}:
 export function getAppColour() {
   try {
     const v = localStorage.getItem(APP_COLOUR_KEY);
-    // Migrate previous unbranded and Control Centre defaults to Lekhveda gold.
-    if (['#2563eb', '#6f2638', '#6558e8'].includes(String(v || '').toLowerCase())) {
+    // Migrate earlier blue, burgundy and legacy accent defaults to Lekhveda indigo.
+    if (['#2563eb', '#6f2638', '#8a652d', '#6558e8'].includes(String(v || '').toLowerCase())) {
       localStorage.setItem(APP_COLOUR_KEY, DEFAULT_COLOUR);
       return DEFAULT_COLOUR;
     }
