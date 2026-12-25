@@ -231,7 +231,7 @@ export default function CloudAuthGate({ children }) {
   }
 
   if (!enabled || status === 'local') return children;
-  if (status === 'checking') return <div style={shell}><div style={card}><div style={{display:'flex',alignItems:'center',gap:12}}><img src="/favicon.svg" alt="" width="46" height="46" style={{borderRadius:14,boxShadow:"0 8px 22px #32131b22"}}/><div><div style={{fontSize:10,letterSpacing:2,color:"#6558e8",fontWeight:800}}>BUSINESS WORKSPACE</div><h1 style={{margin:'2px 0 0',font:'700 27px Poppins,Inter,sans-serif',color:'#351522'}}>Lekhveda</h1></div></div><p style={{color:'#78839b'}}>Securing your workspace…</p></div></div>;
+  if (status === 'checking') return <div style={shell}><div style={card}><div style={{display:'flex',alignItems:'center',gap:12}}><img src="/favicon.svg" alt="" width="46" height="46" style={{borderRadius:14,boxShadow:"0 8px 22px #32131b22"}}/><div><div style={{fontSize:10,letterSpacing:2,color:"#6558e8",fontWeight:800}}>BUSINESS WORKSPACE</div><h1 style={{margin:'2px 0 0',font:'700 27px Poppins,Inter,sans-serif',color:'#17223b'}}>Lekhveda</h1></div></div><p style={{color:'#78839b'}}>Securing your workspace…</p></div></div>;
 
   if (status === 'authenticated') {
     const canManage = ['Owner','Admin'].includes(user?.role);
@@ -394,7 +394,7 @@ export default function CloudAuthGate({ children }) {
   }
 
   return <main className="lekhveda-control-centre lekhveda-auth-screen" style={shell}><section style={card}>
-    <div style={{display:'flex',alignItems:'center',gap:13,marginBottom:10}}><img src="/favicon.svg" alt="" width="52" height="52" style={{borderRadius:16,boxShadow:"0 8px 22px #32131b22"}}/><div><div style={{fontSize:10,letterSpacing:2,color:"#6558e8",fontWeight:800}}>BUSINESS WORKSPACE</div><h1 style={{font:'700 30px Poppins,Inter,sans-serif',margin:'2px 0 0',letterSpacing:-1,color:'#351522'}}>Lekhveda</h1></div></div>
+    <div style={{display:'flex',alignItems:'center',gap:13,marginBottom:10}}><img src="/favicon.svg" alt="" width="52" height="52" style={{borderRadius:16,boxShadow:"0 8px 22px #32131b22"}}/><div><div style={{fontSize:10,letterSpacing:2,color:"#6558e8",fontWeight:800}}>BUSINESS WORKSPACE</div><h1 style={{font:'700 30px Poppins,Inter,sans-serif',margin:'2px 0 0',letterSpacing:-1,color:'#17223b'}}>Lekhveda</h1></div></div>
     <p style={{margin:'0 0 26px',color:'#78839b'}}>Sign in to your business workspace.</p>
     <form onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email,password})});const data=await r.json();if(!r.ok)throw new Error(data.error || 'Sign in failed.');setUser(data.user);setOwnerConsole(data.user?.role === 'Owner' && new URLSearchParams(window.location.search).get('workspace') !== '1');document.documentElement.dataset.cloudRole=data.user?.role || '';setStatus('authenticated');try{await loadBusinesses();}catch{ /* login remains valid if the workspace list needs a retry */ }}catch(err){setError(err.message || 'Unable to sign in.');}finally{setBusy(false);}}}>
       <label style={{display:'block',fontSize:13,fontWeight:600,marginBottom:7}}>Email address</label>
